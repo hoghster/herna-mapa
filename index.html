@@ -175,6 +175,8 @@ label.f{display:block;font-size:12.5px;color:var(--ink-3);margin:12px 0 4px}
 
 .badge{font-size:11.5px;border:1px solid var(--glass-line);border-radius:6px;padding:1px 7px;color:var(--ink-3);white-space:nowrap;flex:none}
 .badge.ok{color:var(--s-rozh);border-color:var(--s-rozh)}
+.badge.rev{color:var(--s-zmr);border-color:var(--s-zmr)}
+.frozen.review{background:var(--info-bg)}
 .badge.warn{color:var(--warn-ink);background:var(--warn-bg);border-color:transparent}
 .trow .n{color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums;margin-left:4px}
 .flist{list-style:none;margin:8px 0 0;padding:0}
@@ -1093,11 +1095,12 @@ function renderOverview(main){
   main.innerHTML = `<div class="ov">
     <div class="pane glass" style="grid-column:1/-1">
       <p class="gate">${v1.length ? `${v1done} z ${v1.length}` : '0'} <small>${v1.length ? 'kariet verzie 1 je rozhodnutých alebo zmrazených' : 'kariet je zaradených do verzie 1. Zaraď ich v karte, aby bolo vidieť, koľko chýba do „Základ hotový“.'}</small></p>
+      ${Object.values(recs).filter(naKontrolu).length ? `<p class="hint" style="margin:0 0 6px;color:var(--s-zmr)">${Object.values(recs).filter(naKontrolu).length} záznamov vo Svete vytvorili agenti alebo hra a čakajú na tvoju kontrolu.</p>` : ''}
       <p class="hint" style="margin:0 0 14px">Spolu ${all.length} kariet, ${issues.filter(i => i.level !== 'info').length} komplikácií na ${nIssueCards} kartách, ${qs.length} otvorených otázok.</p>
       ${ledger(all)}
       <div class="legend">${STAVY.map(s => `<span><i class="dot ${s.k}"></i>${s.n} ${cnt(s.k)}</span>`).join('')}</div>
     </div>
-    <div class="pane glass">${typesSorted().length ? `<section><h3>Svet</h3>${typesSorted().map(t => { const n = recsOf(t.id).length; const bad = issues.filter(i => i.level !== 'info' && ((recs[i.card] && recs[i.card]._typ === t.id) || i.card === 'typ:' + t.id)).length; return `<div class="branch"><button data-open="typ:${t.id}">${esc(t.mnozne || t.nazov)}</button><span class="hint">${t.polia.length} polí${bad ? ` · <span style="color:var(--warn-ink)">${bad} komplikácií</span>` : ''}${t.hra ? ' · v hre' : ''}</span><span class="n">${n}</span></div>`; }).join('')}</section>` : ''}<section><h3>Hlavné vetvy</h3>
+    <div class="pane glass">${typesSorted().length ? `<section><h3>Svet</h3>${typesSorted().map(t => { const n = recsOf(t.id).length; const bad = issues.filter(i => i.level !== 'info' && ((recs[i.card] && recs[i.card]._typ === t.id) || i.card === 'typ:' + t.id)).length; const rv = recsOf(t.id).filter(naKontrolu).length; return `<div class="branch"><button data-open="typ:${t.id}">${esc(t.mnozne || t.nazov)}</button><span class="hint">${t.polia.length} polí${rv ? ` · <span style="color:var(--s-zmr)">${rv} na kontrolu</span>` : ''}${bad ? ` · <span style="color:var(--warn-ink)">${bad} komplikácií</span>` : ''}${t.hra ? ' · v hre' : ''}</span><span class="n">${n}</span></div>`; }).join('')}</section>` : ''}<section><h3>Hlavné vetvy</h3>
       ${roots.map(r => { const sub = [r, ...[...descendants(r.id)].map(id => cards[id])]; return `<div class="branch"><button data-open="${r.id}">${esc(r.nazov || r.id)}</button>${ledger(sub)}<span class="n">${sub.length}</span></div>`; }).join('')}
     </section>
     <section><h3>Komplikácie (${issues.length})</h3>
@@ -1263,6 +1266,10 @@ function serRec(r){
   return JSON.stringify(o, null, 2) + '\n';
 }
 function saveRec(r){ recs[r.id] = r; writeFile(recPath(r), serRec(r)); }
+// záznamy, ktoré nevytvoril autor (agent, generátor, hra) – čakajú na kontrolu
+const POVOD = {agent:'agent', generator:'generátor hry', hra:'hra'};
+const naKontrolu = r => !!r._povod && !r._skontrolovane;
+const authorEdit = r => { if (r._povod) r._upravil_autor = true; };
 function nextRecId(t){ let m = 0; recsOf(t.id).forEach(r => { const n = parseInt(r.id.split('-')[1], 10); if (r.id.startsWith(t.prefix + '-') && n > m) m = n; }); return `${t.prefix}-${String(m+1).padStart(3,'0')}`; }
 function computedSrc(r, f){
   const v = f.vzorec || {};
@@ -1497,7 +1504,7 @@ function renderSvet(main){
     <aside class="pane glass treep" aria-label="Typy"></aside><article class="pane glass card"></article><aside class="pane glass ctx"></aside></div>`;
   const tp = $('.treep', main);
   const counts = {}; complications().forEach(x => { const rr = recs[x.card]; const k = rr ? rr._typ : (x.card.startsWith('typ:') ? x.card.slice(4) : null); if (k && x.level !== 'info') counts[k] = (counts[k] || 0) + 1; });
-  tp.innerHTML = `<h3>Typy</h3><ul class="tree">${ts.map(x => `<li><div class="trow ${x.id === t.id ? 'sel' : ''}" data-typ="${x.id}"><span class="tw"></span><span class="tt">${esc(x.mnozne || x.nazov)}</span>${counts[x.id] ? `<span class="badge warn" title="Komplikácie">${counts[x.id]}</span>` : ''}<span class="n">${recsOf(x.id).length}</span></div></li>`).join('')}</ul>
+  tp.innerHTML = `<h3>Typy</h3><ul class="tree">${ts.map(x => `<li><div class="trow ${x.id === t.id ? 'sel' : ''}" data-typ="${x.id}"><span class="tw"></span><span class="tt">${esc(x.mnozne || x.nazov)}</span>${recsOf(x.id).filter(naKontrolu).length ? `<span class="badge rev" title="Na kontrolu">${recsOf(x.id).filter(naKontrolu).length}</span>` : ''}${counts[x.id] ? `<span class="badge warn" title="Komplikácie">${counts[x.id]}</span>` : ''}<span class="n">${recsOf(x.id).length}</span></div></li>`).join('')}</ul>
     <button class="btn ghost small newroot" id="ntp">${I.plus}Nový typ</button>`;
   tp.querySelectorAll('[data-typ]').forEach(el => el.onclick = () => openType(el.dataset.typ));
   $('#ntp', tp).onclick = () => typeDialog(null);
@@ -1548,24 +1555,26 @@ function renderTypeView(el, t){
   const cols = [{id:'id', nazov:'ID'}, {id:'nazov', nazov:'Názov'}, ...t.polia];
   const val = (r, c) => c.id === 'id' ? r.id : c.id === 'nazov' ? (r.nazov || '') : cellText(r, c);
   const q = norm(ui.svetQ || '');
-  const rows = list.filter(r => !q || cols.some(c => norm(val(r, c)).includes(q))).sort((a, b) => {
+  const nRev = list.filter(naKontrolu).length; const onlyRev = ui.svetKontrola && nRev;
+  const rows = list.filter(r => !onlyRev || naKontrolu(r)).filter(r => !q || cols.some(c => norm(val(r, c)).includes(q))).sort((a, b) => {
     const c = cols.find(x => x.id === sort.f) || cols[0];
     const va = val(a, c), vb = val(b, c); const na = Number(va), nb = Number(vb);
     const cmp = (c.typ === 'cislo' || c.typ === 'pocitane') && isFinite(na) && isFinite(nb) && va !== '' && vb !== '' ? na - nb : String(va).localeCompare(String(vb), 'sk', {numeric:true});
     return cmp * sort.dir;
   });
-  tv.innerHTML = `<input type="search" id="sq" placeholder="Filtrovať záznamy" value="${esc(ui.svetQ || '')}" style="margin:4px 0 10px">
+  tv.innerHTML = `${nRev ? `<div class="seg" style="margin:4px 0 8px"><button data-rv="0" aria-pressed="${!onlyRev}">Všetky (${list.length})</button><button data-rv="1" aria-pressed="${!!onlyRev}">Na kontrolu (${nRev})</button></div>` : ''}<input type="search" id="sq" placeholder="Filtrovať záznamy" value="${esc(ui.svetQ || '')}" style="margin:4px 0 10px">
     <div class="tablewrap"><table class="data"><thead><tr>${cols.map(c => `<th data-sort="${c.id}" class="${c.typ === 'cislo' || c.typ === 'pocitane' ? 'num' : ''}">${esc(c.nazov)}${sort.f === c.id ? (sort.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(r => `<tr data-rec="${r.id}">${cols.map(c => `<td class="${c.typ === 'cislo' || c.typ === 'pocitane' ? 'num' : ''}${c.id === 'id' ? ' rid' : ''}">${esc(val(r, c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <tbody>${rows.map(r => `<tr data-rec="${r.id}">${cols.map(c => `<td class="${c.typ === 'cislo' || c.typ === 'pocitane' ? 'num' : ''}${c.id === 'id' ? ' rid' : ''}">${esc(val(r, c))}${c.id === 'id' && naKontrolu(r) ? ' <span class="badge rev" title="Vytvoril ' + esc(POVOD[r._povod] || r._povod) + '">na kontrolu</span>' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${rows.length ? '' : '<p class="none">Filtru nič nezodpovedá.</p>'}`;
   const sq = $('#sq', tv);
   sq.oninput = debounce(() => { ui.svetQ = sq.value; saveUi(); renderTypeView(el, t); const n = $('#sq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 200);
   tv.querySelectorAll('[data-sort]').forEach(th => th.onclick = () => { const f = th.dataset.sort; ui.svetSort = {typ:t.id, f, dir: sort.f === f ? -sort.dir : 1}; saveUi(); renderTypeView(el, t); });
   tv.querySelectorAll('[data-rec]').forEach(tr => tr.onclick = () => openRec(tr.dataset.rec));
+  tv.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { ui.svetKontrola = b.dataset.rv === '1'; saveUi(); renderTypeView(el, t); });
 }
 
 function renderRecForm(el, t, r){
-  const save = debounce(() => saveRec(r), 450);
+  const save = debounce(() => { authorEdit(r); saveRec(r); }, 450);
   const widget = f => {
     const v = r[f.id]; const id = 'f_' + f.id;
     if (f.typ === 'text') return `<input type="text" id="${id}" data-f="${f.id}" value="${esc(v ?? '')}">`;
@@ -1584,9 +1593,13 @@ function renderRecForm(el, t, r){
   el.innerHTML = `<button class="btn ghost small" id="bk" style="margin-bottom:8px">${I.back}${esc(t.mnozne || t.nazov)}</button>
     <div class="cardhead"><span class="stamp" title="ID záznamu">${esc(r.id)}</span><input id="rN" class="title" type="text" value="${esc(r.nazov || '')}" placeholder="Názov" aria-label="Názov"></div>
     <p class="hint" style="margin:4px 0 0">${esc(t.nazov)}</p>
+    ${r._povod ? `<div class="frozen review"><span>Tento záznam vytvoril ${esc(POVOD[r._povod] || r._povod)}${r._skontrolovane ? ' a už si ho skontroloval' : '. Skontroluj ho a uprav, čo nesedí'}.${r._upravil_autor ? ' Upravil si ho, takže ho generátor pri ďalšom spustení neprepíše.' : ''}</span>${r._skontrolovane ? '<button class="btn small" id="unrev">Vrátiť na kontrolu</button>' : '<button class="btn small primary" id="rev">Skontrolované</button>'}</div>` : ''}
     <div class="form">${t.polia.map(f => `<div class="frow"><label class="f" for="f_${f.id}">${esc(f.nazov)}${f.povinne ? ' <span class="req">*</span>' : ''}${f.typ === 'cislo' && (f.min ?? '') !== '' && (f.max ?? '') !== '' ? ` <span class="hint">(${esc(f.min)} až ${esc(f.max)})</span>` : ''}</label>${widget(f)}${f.pomoc ? `<p class="hint" style="margin:4px 0 0">${esc(f.pomoc)}</p>` : ''}</div>`).join('') || `<p class="none" style="margin-top:16px">Typ zatiaľ nemá polia. <button class="btn ghost small" id="gp">Pridať polia</button></p>`}</div>
     <div class="cardfoot"><span>Súbor data/${esc(t.id)}/${esc(r.id)}.json</span><span class="spacer"></span><button class="btn ghost small" id="dup">Duplikovať</button><button class="btn ghost small danger" id="del">Zmazať záznam</button></div>`;
   $('#bk', el).onclick = () => { save.flush(); ui.svetRec = null; ui.svetMob = 'typ'; saveUi(); render(); };
+  const rv = $('#rev', el); if (rv) rv.onclick = () => { save.flush(); r._skontrolovane = true; saveRec(r);
+    const next = recsOf(t.id).find(x => naKontrolu(x)); if (next && ui.svetKontrola){ toast('Skontrolované. Ďalší na kontrolu.'); openRec(next.id); } else render(); };
+  const urv = $('#unrev', el); if (urv) urv.onclick = () => { delete r._skontrolovane; saveRec(r); render(); };
   const gp = $('#gp', el); if (gp) gp.onclick = () => { ui.svetTab = 'polia'; ui.svetRec = null; saveUi(); render(); };
   const n = $('#rN', el);
   n.oninput = () => { r.nazov = n.value; save(); }; n.onblur = () => { save.flush(); renderSvetCtxAgain(); };
@@ -1602,9 +1615,9 @@ function renderRecForm(el, t, r){
     if (f.typ === 'dlhy_text') attachMention(inp, r.id);
   });
   el.querySelectorAll('[data-range]').forEach(rg => rg.oninput = () => { const f = rg.dataset.range; r[f] = Number(rg.value); const i = el.querySelector(`#f_${f}`); if (i) i.value = rg.value; save(); });
-  el.querySelectorAll('[data-yn]').forEach(b => b.onclick = () => { const f = b.dataset.yn; const v = b.dataset.v === '1'; if (r[f] === v) delete r[f]; else r[f] = v; saveRec(r); render(); });
-  el.querySelectorAll('[data-clr]').forEach(b => b.onclick = () => { delete r[b.dataset.clr]; saveRec(r); render(); });
-  el.querySelectorAll('[data-rmi]').forEach(b => b.onclick = e => { e.stopPropagation(); const [fid, i] = b.dataset.rmi.split(':'); r[fid].splice(+i, 1); if (!r[fid].length) delete r[fid]; saveRec(r); render(); });
+  el.querySelectorAll('[data-yn]').forEach(b => b.onclick = () => { const f = b.dataset.yn; const v = b.dataset.v === '1'; if (r[f] === v) delete r[f]; else r[f] = v; authorEdit(r); saveRec(r); render(); });
+  el.querySelectorAll('[data-clr]').forEach(b => b.onclick = () => { delete r[b.dataset.clr]; authorEdit(r); saveRec(r); render(); });
+  el.querySelectorAll('[data-rmi]').forEach(b => b.onclick = e => { e.stopPropagation(); const [fid, i] = b.dataset.rmi.split(':'); r[fid].splice(+i, 1); if (!r[fid].length) delete r[fid]; authorEdit(r); saveRec(r); render(); });
   el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     save.flush();
     const f = t.polia.find(x => x.id === b.dataset.pick);
@@ -1612,10 +1625,10 @@ function renderRecForm(el, t, r){
     recPicker(`${f.nazov}`, `Vyber záznam typu ${tname(f.ciel).toLowerCase()}.`, f.ciel, ex, id => {
       const rr = recs[r.id] || r;
       if (f.typ === 'odkaz') rr[f.id] = id; else rr[f.id] = (Array.isArray(rr[f.id]) ? rr[f.id] : []).concat(id);
-      saveRec(rr); render();
+      authorEdit(rr); saveRec(rr); render();
     });
   });
-  $('#dup', el).onclick = () => { save.flush(); const c = JSON.parse(JSON.stringify(r)); c.id = nextRecId(t); c.nazov = (r.nazov || '') + ' (kópia)'; saveRec(c); openRec(c.id); };
+  $('#dup', el).onclick = () => { save.flush(); const c = JSON.parse(JSON.stringify(r)); c.id = nextRecId(t); c.nazov = (r.nazov || '') + ' (kópia)'; delete c._povod; delete c._skontrolovane; delete c._upravil_autor; saveRec(c); openRec(c.id); };
   $('#del', el).onclick = () => {
     const back = recBacklinks(r.id).length + backlinks(r.id).length;
     confirmBox('Zmazať záznam?', `Záznam „${r.nazov || r.id}“ sa odstráni${back ? ` a ${back} ${back === 1 ? 'odkaz naň prestane' : 'odkazov naň prestane'} fungovať` : ''}. Na GitHube ostane v histórii.`, 'Zmazať záznam', () => {
