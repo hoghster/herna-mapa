@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Herná mapa</title>
+<meta name="theme-color" content="#1c1410">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-ui:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-text:"Literata",Georgia,"Times New Roman",serif;
+  --r:10px;
+}
+html[data-theme="dark"]{
+  --bg:#1c1410; --bg-grain:rgba(255,220,180,.025);
+  --glass:rgba(58,42,32,.62); --glass-strong:rgba(70,51,39,.82); --glass-line:rgba(232,200,160,.14);
+  --ink:#efe5d8; --ink-2:#c3b19c; --ink-3:#8f7d6a;
+  --brass:#d1ab62; --brass-ink:#2a1d0e; --brass-soft:rgba(209,171,98,.16);
+  --field:rgba(20,14,10,.38); --hover:rgba(232,200,160,.07); --sel:rgba(209,171,98,.18);
+  --s-napad:#9aa7b4; --s-navrh:#e0a94e; --s-rozh:#7fbf7a; --s-zmr:#8fc3e0; --s-zah:#7d6f63;
+  --warn-bg:rgba(224,169,78,.14); --warn-ink:#f0c47a; --bad-bg:rgba(220,110,90,.15); --bad-ink:#f2a08e; --info-bg:rgba(154,167,180,.13); --info-ink:#c6d0da;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+html[data-theme="light"]{
+  --bg:#ebe3d5; --bg-grain:rgba(90,60,30,.03);
+  --glass:rgba(255,251,244,.66); --glass-strong:rgba(255,252,247,.9); --glass-line:rgba(90,62,40,.16);
+  --ink:#2a2019; --ink-2:#5e5044; --ink-3:#8b7b6c;
+  --brass:#8a6526; --brass-ink:#fffaf0; --brass-soft:rgba(138,101,38,.12);
+  --field:rgba(255,255,255,.6); --hover:rgba(90,62,40,.06); --sel:rgba(138,101,38,.14);
+  --s-napad:#6f7f8f; --s-navrh:#b7791f; --s-rozh:#3f8a3a; --s-zmr:#2f7aa6; --s-zah:#9b8d80;
+  --warn-bg:rgba(183,121,31,.12); --warn-ink:#8a5a12; --bad-bg:rgba(180,70,50,.11); --bad-ink:#9a3a26; --info-bg:rgba(111,127,143,.12); --info-ink:#45525f;
+  --shadow:0 18px 50px rgba(60,40,20,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--font-ui);font-size:15px;line-height:1.5;color:var(--ink);
+  background-color:var(--bg);
+  background-image:repeating-linear-gradient(97deg,var(--bg-grain) 0 2px,transparent 2px 9px),repeating-linear-gradient(93deg,var(--bg-grain) 0 1px,transparent 1px 23px);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brass)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.glass{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
+
+/* layout */
+#app{display:flex;flex-direction:column;height:100%;max-width:2400px;margin:0 auto}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:10px 12px 0}
+.brand{display:flex;flex-direction:column;line-height:1.1;margin-right:14px}
+.brand b{font-family:var(--font-text);font-weight:600;font-size:19px;letter-spacing:.01em}
+.brand span{font-size:12px;color:var(--ink-3)}
+nav.views{display:flex;gap:4px}
+.vbtn{background:none;border:1px solid transparent;border-radius:8px;padding:6px 12px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.vbtn:hover{background:var(--hover);color:var(--ink)}
+.vbtn[aria-current="page"]{background:var(--sel);color:var(--ink);border-color:var(--glass-line)}
+.count{background:var(--brass);color:var(--brass-ink);border-radius:9px;font-size:11px;padding:0 6px;font-weight:600}
+.spacer{flex:1}
+.searchbtn{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--glass-line);border-radius:8px;padding:6px 12px;color:var(--ink-3);min-width:200px}
+.searchbtn svg{width:16px;height:16px;flex:none}
+.searchbtn kbd{white-space:nowrap;margin-left:auto;font-family:var(--font-ui);font-size:11px;border:1px solid var(--glass-line);border-radius:4px;padding:0 4px}
+.iconbtn{background:none;border:1px solid transparent;border-radius:8px;width:34px;height:34px;display:grid;place-items:center;color:var(--ink-2)}
+.iconbtn:hover{background:var(--hover);color:var(--ink)}
+.iconbtn svg,.vbtn svg,.btn svg{width:17px;height:17px;flex:none}
+.sync{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);padding:4px 10px;border-radius:8px;background:none;border:1px solid transparent}
+.sync:hover{background:var(--hover)}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.sync.ok i{background:var(--s-rozh)} .sync.busy i{background:var(--s-navrh)} .sync.bad i{background:var(--bad-ink)} .sync.local i{background:var(--s-napad)}
+
+main{flex:1;min-height:0;padding:12px}
+.cols{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2.2fr) minmax(260px,1.15fr);gap:12px;height:100%}
+.pane{min-height:0;overflow:auto;padding:14px 16px}
+.pane h3{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:0 0 8px;letter-spacing:.02em}
+.pane section+section{margin-top:22px}
+
+/* buttons, fields */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--glass-line);background:var(--glass-strong);border-radius:8px;padding:6px 12px;color:var(--ink)}
+.btn:hover{border-color:var(--brass)}
+.btn.primary{background:var(--brass);color:var(--brass-ink);border-color:transparent;font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:none}
+.btn.danger{color:var(--bad-ink)}
+.btn.small{padding:3px 9px;font-size:13px}
+input[type=text],input[type=password],input[type=search],select,textarea{background:var(--field);border:1px solid var(--glass-line);border-radius:8px;padding:7px 10px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--brass);outline:none}
+textarea{resize:vertical}
+label.f{display:block;font-size:12.5px;color:var(--ink-3);margin:12px 0 4px}
+.hint{font-size:12.5px;color:var(--ink-3)}
+.err{font-size:13px;color:var(--bad-ink);margin-top:6px}
+
+/* tree */
+.treehead{display:flex;gap:6px;margin-bottom:10px}
+.tree{list-style:none;margin:0;padding:0}
+.tree ul{list-style:none;margin:0;padding-left:14px;border-left:1px dashed var(--glass-line);margin-left:9px}
+.trow{display:flex;align-items:center;gap:4px;border-radius:7px;padding:2px 4px;cursor:pointer;min-height:30px}
+.trow:hover{background:var(--hover)}
+.trow.sel{background:var(--sel)}
+.trow .tw{width:18px;height:18px;display:grid;place-items:center;border:none;background:none;color:var(--ink-3);padding:0;flex:none}
+.trow .tw svg{width:14px;height:14px;transition:transform .15s}
+.trow .tw.open svg{transform:rotate(90deg)}
+.trow .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tadd{opacity:0;border:none;background:none;color:var(--ink-3);width:22px;height:22px;display:grid;place-items:center;border-radius:6px;padding:0}
+.trow:hover .tadd,.trow.sel .tadd{opacity:1}
+.trow .tadd:hover{background:var(--hover);color:var(--ink)}
+.trow .tadd svg{width:15px;height:15px}
+.trow.zah .tt{text-decoration:line-through;color:var(--ink-3)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--s-napad)}
+.dot.navrh{background:var(--s-navrh)} .dot.rozhodnute{background:var(--s-rozh)} .dot.zmrazene{background:var(--s-zmr)} .dot.zahodene{background:var(--s-zah)}
+.newroot{margin-top:10px}
+
+/* card */
+.crumbs{font-size:12.5px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}
+.crumbs button{border:none;background:none;color:var(--ink-3);padding:0}
+.crumbs button:hover{color:var(--ink);text-decoration:underline}
+.cardhead{display:flex;align-items:flex-start;gap:12px}
+.stamp{flex:none;margin-top:6px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--brass);border:1.5px solid var(--brass);border-radius:5px;padding:1px 7px;transform:rotate(-2deg);font-variant-numeric:tabular-nums;background:var(--brass-soft)}
+.title{font-family:var(--font-text);font-size:27px;font-weight:500;line-height:1.25;border:1px solid transparent;background:transparent;padding:2px 6px;margin-left:-6px;border-radius:8px}
+.title:hover{border-color:var(--glass-line)}
+.title:focus{border-color:var(--brass);background:var(--field)}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--glass-line);border-radius:8px;overflow:hidden;background:var(--field)}
+.seg button{border:none;background:none;padding:5px 10px;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.seg button+button{border-left:1px solid var(--glass-line)}
+.seg button[aria-pressed="true"]{background:var(--sel);color:var(--ink);font-weight:600}
+.seg button:disabled{cursor:default}
+.summary{font-family:var(--font-text);font-size:16.5px;line-height:1.6;min-height:58px}
+.textwrap{position:relative}
+.bodyedit{font-family:var(--font-text);font-size:16px;line-height:1.7;min-height:260px}
+.bodyread{font-family:var(--font-text);font-size:16.5px;line-height:1.75;max-width:72ch;padding:2px 0}
+.bodyread h1,.bodyread h2,.bodyread h3{font-family:var(--font-text);font-weight:600;line-height:1.3;margin:1.1em 0 .4em}
+.bodyread h1{font-size:22px}.bodyread h2{font-size:19px}.bodyread h3{font-size:17px}
+.bodyread p{margin:.55em 0}
+.bodyread ul,.bodyread ol{padding-left:1.3em;margin:.5em 0}
+.bodyread .empty{color:var(--ink-3);font-style:italic}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--glass-line);background:var(--brass-soft);color:var(--ink);border-radius:6px;padding:0 7px;font-family:var(--font-ui);font-size:13.5px;line-height:1.6;cursor:pointer;vertical-align:baseline}
+.chip:hover{border-color:var(--brass)}
+.chip.broken{background:var(--bad-bg);color:var(--bad-ink);cursor:default}
+.tabsmall{display:flex;gap:4px;align-items:center;margin:18px 0 6px}
+.tabsmall .lbl{font-size:12.5px;color:var(--ink-3);margin-right:auto;font-weight:600}
+.ac{position:absolute;left:8px;right:8px;z-index:20;background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:8px;box-shadow:var(--shadow);padding:4px;max-height:240px;overflow:auto;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.ac button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:none;background:none;padding:6px 8px;border-radius:6px}
+.ac button[aria-selected="true"],.ac button:hover{background:var(--sel)}
+.ac small{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.qlist{list-style:none;padding:0;margin:0}
+.qlist li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--glass-line)}
+.qlist li span{flex:1}
+.addrow{display:flex;gap:6px;margin-top:8px}
+.addrow input{flex:1}
+.kids{display:flex;flex-wrap:wrap;gap:6px}
+.cardfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px;padding-top:12px;border-top:1px solid var(--glass-line);font-size:12.5px;color:var(--ink-3)}
+.frozen{display:flex;gap:10px;align-items:center;background:var(--info-bg);color:var(--info-ink);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px}
+.frozen span{flex:1}
+.mover{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mover select{width:auto;max-width:260px;padding:4px 8px;font-size:13px}
+
+/* context */
+.rel{display:flex;gap:6px;align-items:baseline;padding:4px 0;font-size:14px}
+.rel .rl{color:var(--ink-3);white-space:nowrap;font-size:13px}
+.rel .x{margin-left:auto;border:none;background:none;color:var(--ink-3);padding:0 4px}
+.rel .x:hover{color:var(--bad-ink)}
+.relform{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.issue{display:flex;gap:8px;align-items:flex-start;border-radius:8px;padding:7px 10px;font-size:13.5px;line-height:1.45;margin-bottom:6px}
+.issue svg{width:16px;height:16px;flex:none;margin-top:2px}
+.issue.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.issue.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.issue.info{background:var(--info-bg);color:var(--info-ink)}
+.issue .chip{font-size:12.5px}
+.none{color:var(--ink-3);font-size:13.5px}
+
+/* overview */
+.ov{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-content:start}
+.ov .pane{overflow:visible}
+.ledger{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--field);border:1px solid var(--glass-line)}
+.ledger i{display:block;height:100%}
+.ledger .napad{background:var(--s-napad)} .ledger .navrh{background:var(--s-navrh)} .ledger .rozhodnute{background:var(--s-rozh)} .ledger .zmrazene{background:var(--s-zmr)} .ledger .zahodene{background:var(--s-zah)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.gate{font-family:var(--font-text);font-size:30px;font-weight:500;line-height:1.2;margin:0 0 4px}
+.gate small{font-family:var(--font-ui);font-size:14px;color:var(--ink-3);font-weight:400}
+.branch{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 44px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--glass-line)}
+.branch button{border:none;background:none;text-align:left;padding:0;font-weight:500}
+.branch button:hover{color:var(--brass)}
+.branch .n{text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:6px 0;border-bottom:1px dashed var(--glass-line);display:flex;gap:8px;align-items:baseline;font-size:14px}
+.list li .when{margin-left:auto;color:var(--ink-3);font-size:12.5px;white-space:nowrap}
+
+/* inbox */
+.inbox{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.capture{padding:16px}
+.capture textarea{font-family:var(--font-text);font-size:17px;line-height:1.6;min-height:110px}
+.capture .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.mic.on{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-ink)}
+.note{padding:12px 14px}
+.note p{font-family:var(--font-text);font-size:16px;margin:0 0 8px;white-space:pre-wrap}
+.note .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.note .when{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+
+/* empty */
+.emptyst{max-width:460px;margin:12vh auto 0;text-align:center}
+.emptyst h2{font-family:var(--font-text);font-weight:500;font-size:24px;margin:0 0 8px}
+.emptyst p{color:var(--ink-2);margin:0 0 18px}
+.emptyst .btns{display:flex;flex-direction:column;gap:8px;align-items:center}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(10,6,3,.45);display:flex;align-items:flex-start;justify-content:center;padding:10vh 12px 12px;z-index:50}
+.modal{width:min(640px,100%);max-height:80vh;overflow:auto;padding:18px 20px;background:var(--glass-strong);box-shadow:var(--shadow)}
+.modal h2{font-family:var(--font-text);font-weight:500;font-size:21px;margin:0 0 6px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.palette{padding:10px}
+.palette input{font-size:17px;padding:10px 12px}
+.results{margin-top:8px}
+.results button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:none;background:none;padding:8px 10px;border-radius:8px}
+.results button[aria-selected="true"],.results button:hover{background:var(--sel)}
+.results small{color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+.results em{font-style:normal;color:var(--ink-3);font-size:13px;margin-left:auto;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:10px;padding:9px 16px;box-shadow:var(--shadow);z-index:60;font-size:14px}
+
+/* settings */
+.settings{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.settings .pane{overflow:visible;padding:18px 20px}
+.settings h2{font-family:var(--font-text);font-weight:500;font-size:21px;margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+
+.mobnav{display:none}
+.backbtn{display:none}
+
+@media (max-width:1100px){
+  .cols{grid-template-columns:minmax(220px,1fr) minmax(0,2fr)}
+  .cols .ctx{grid-column:2}
+  .cols{grid-template-rows:auto;height:auto}
+  main{overflow:auto}
+}
+@media (max-width:760px){
+  body{font-size:15.5px}
+  header.top{margin:0;border-radius:0;border-left:none;border-right:none;border-top:none;padding:8px 12px;position:sticky;top:0;z-index:10}
+  nav.views,.searchbtn,.brand span{display:none}
+  main{padding:8px 8px 76px;overflow:visible}
+  .cols{display:block}
+  .cols>.pane{margin-bottom:8px}
+  .cols.hastree-only .card,.cols.hastree-only .ctx{display:none}
+  .cols.hascard .treep{display:none}
+  .backbtn{display:inline-flex;margin-bottom:8px}
+  .ov{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .title{font-size:23px}
+  .brand{margin-right:4px}
+  .brand b{white-space:nowrap;font-size:18px}
+  .sync{white-space:nowrap;padding:4px 6px;font-size:12px}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .seg button{white-space:nowrap}
+  .mobnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-radius:0;border-left:none;border-right:none;border-bottom:none}
+  .mobnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:none;color:var(--ink-3);font-size:11.5px;padding:4px}
+  .mobnav button svg{width:21px;height:21px}
+  .mobnav button[aria-current="page"]{color:var(--brass)}
+  .trow .tadd{opacity:1}
+  .scrim{padding-top:6vh}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============ ikony ============ */
+const I = {
+  over:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>',
+  tree:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="10" width="7" height="5" rx="1"/><rect x="14" y="17" width="7" height="4" rx="1"/><path d="M6.5 8v4.5a1 1 0 0 0 1 1H14M6.5 12.5V18a1 1 0 0 0 1 1H14"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l1.5 3h5L16 13h4"/><path d="M4 13l2.5-8h11L20 13v6H4z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3.5a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 4.6V4.5a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.2.8z"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+};
+
+/* ============ konštanty ============ */
+const STAVY = [
+  {k:'napad', n:'Nápad'}, {k:'navrh', n:'Návrh'}, {k:'rozhodnute', n:'Rozhodnuté'}, {k:'zmrazene', n:'Zmrazené'}, {k:'zahodene', n:'Zahodené'}
+];
+const STAV_N = Object.fromEntries(STAVY.map(s => [s.k, s.n]));
+const RANK = {napad:0, navrh:1, rozhodnute:2, zmrazene:3, zahodene:-1};
+const VERZIE = [{k:'1', n:'Verzia 1'}, {k:'neskor', n:'Neskôr'}, {k:'', n:'Nezaradené'}];
+const VZTAHY = {
+  zavisi_od:   {n:'závisí od',      r:'je podmienkou pre'},
+  ovplyvnuje:  {n:'ovplyvňuje',     r:'je ovplyvnené kartou'},
+  v_rozpore_s: {n:'je v rozpore s', r:'je v rozpore s'},
+  suvisi_s:    {n:'súvisí s',       r:'súvisí s'},
+};
+const LS_KEY = 'hernaMapa.data.v1', LS_CFG = 'hernaMapa.cfg.v1', LS_UI = 'hernaMapa.ui.v1';
+const PFX = 'SCN-';
+const GAME_FILE = 'hra.json'; // názov hry je len v súkromnom repozitári, nie v kóde aplikácie
+let gameName = '';
+
+/* ============ pomocné ============ */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J = s => JSON.stringify(String(s ?? ''));
+const nowIso = () => new Date().toISOString();
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function debounce(fn, ms){ let t; const d = (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; d.flush = (...a) => { clearTimeout(t); fn(...a); }; return d; }
+function kedy(iso){
+  if (!iso) return '';
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (s < 60) return 'pred chvíľou';
+  if (s < 3600) return `pred ${Math.round(s/60)} min`;
+  const dnes = new Date();
+  if (d.toDateString() === dnes.toDateString()) return 'dnes ' + d.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString('sk-SK',{day:'numeric',month:'numeric',year:'numeric'}) + ' ' + d.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'});
+}
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent = msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
+
+/* ============ formát súborov ============ */
+// Karta: karty/SCN-001.md  — hlavička (YAML podmnožina, reťazce v JSON úvodzovkách) + text v Markdowne
+function serCard(c){
+  const L = ['---'];
+  L.push(`id: ${c.id}`);
+  L.push(`nazov: ${J(c.nazov)}`);
+  L.push(`rodic: ${c.rodic || ''}`);
+  L.push(`poradie: ${Number(c.poradie)||0}`);
+  L.push(`stav: ${c.stav}`);
+  L.push(`verzia: ${J(c.verzia)}`);
+  L.push(`zhrnutie: ${J((c.zhrnutie||'').replace(/\s*\n\s*/g,' '))}`);
+  const list = (k, arr, f) => { if (!arr || !arr.length) L.push(`${k}: []`); else { L.push(`${k}:`); arr.forEach(x => L.push(`  - ${f(x)}`)); } };
+  list('vztahy', c.vztahy, v => `${v.typ} ${v.ciel}`);
+  list('otazky', c.otazky, J);
+  list('rozmrazenia', c.rozmrazenia, J);
+  L.push(`upravene: ${c.upravene || ''}`);
+  L.push('---', '');
+  return L.join('\n') + (c.text || '').replace(/\s+$/,'') + '\n';
+}
+function parseFront(src){
+  src = src.replace(/\r\n/g,'\n');
+  if (!src.startsWith('---\n')) return {h:{}, body:src};
+  const end = src.indexOf('\n---', 4);
+  if (end < 0) return {h:{}, body:src};
+  const head = src.slice(4, end).split('\n');
+  let body = src.slice(end + 4);
+  if (body.startsWith('\n')) body = body.slice(1);
+  if (body.startsWith('\n')) body = body.slice(1);
+  const h = {}; let cur = null;
+  const val = v => { v = v.trim(); if (v.startsWith('"')) { try { return JSON.parse(v); } catch { return v.slice(1,-1); } } return v; };
+  for (const line of head){
+    const m = line.match(/^\s+-\s?(.*)$/);
+    if (m && cur){ h[cur].push(val(m[1])); continue; }
+    const i = line.indexOf(':'); if (i < 0) continue;
+    const k = line.slice(0,i).trim(), v = line.slice(i+1).trim();
+    if (v === '') { h[k] = []; cur = k; }
+    else if (v === '[]') { h[k] = []; cur = null; }
+    else { h[k] = val(v); cur = null; }
+  }
+  return {h, body};
+}
+function parseCard(src){
+  const {h, body} = parseFront(src);
+  const arr = x => Array.isArray(x) ? x : (x ? [x] : []);
+  return {
+    id: String(h.id||''), nazov: String(h.nazov||''), rodic: (Array.isArray(h.rodic) ? '' : String(h.rodic||'')) || null,
+    poradie: Number(h.poradie)||0, stav: STAV_N[h.stav] ? h.stav : 'napad', verzia: Array.isArray(h.verzia) ? '' : String(h.verzia ?? ''),
+    zhrnutie: Array.isArray(h.zhrnutie) ? '' : String(h.zhrnutie||''),
+    vztahy: arr(h.vztahy).map(s => { const [typ, ciel] = String(s).split(/\s+/); return {typ, ciel}; }).filter(v => VZTAHY[v.typ] && v.ciel),
+    otazky: arr(h.otazky).map(String), rozmrazenia: arr(h.rozmrazenia).map(String),
+    upravene: Array.isArray(h.upravene) ? '' : String(h.upravene||''), text: body.replace(/\n$/,''),
+  };
+}
+function serNote(n){ return `---\nid: ${n.id}\nkedy: ${n.kedy}\n---\n\n${(n.text||'').replace(/\s+$/,'')}\n`; }
+function parseNote(src){ const {h, body} = parseFront(src); return {id:String(h.id||''), kedy:String(h.kedy||''), text: body.replace(/\n$/,'')}; }
+const cardPath = id => `karty/${id}.md`;
+const notePath = id => `inbox/${id}.md`;
+
+/* ============ stav ============ */
+// files: cesta -> {text, base}   base = sha blobu na GitHube pri poslednej synchronizácii (null = ešte nebol odoslaný)
+let D = { files:{}, dirty:[], deleted:[], head:null, lastSync:null, conflicts:[] };
+let cards = {}, notes = {};
+let cfg = {};
+let ui = { view:'scenar', sel:null, closed:[], editText:false, theme:null };
+
+function loadAll(){
+  try { D = Object.assign(D, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch {}
+  try { cfg = JSON.parse(localStorage.getItem(LS_CFG) || '{}'); } catch {}
+  try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(LS_UI) || '{}')); } catch {}
+  rebuild();
+}
+function rebuild(){
+  cards = {}; notes = {};
+  for (const [p, f] of Object.entries(D.files)){
+    if (p.startsWith('karty/') && p.endsWith('.md')){ const c = parseCard(f.text); if (c.id) cards[c.id] = c; }
+    else if (p.startsWith('inbox/') && p.endsWith('.md')){ const n = parseNote(f.text); if (n.id) notes[n.id] = n; }
+  }
+  gameName = '';
+  if (D.files[GAME_FILE]) { try { gameName = String(JSON.parse(D.files[GAME_FILE].text).nazov || '').trim(); } catch {} }
+  document.title = gameName ? `Herná mapa · ${gameName}` : 'Herná mapa';
+  if (ui.sel && !cards[ui.sel]) ui.sel = null;
+}
+const saveLocal = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(D)); } catch(e){ toast('Prehliadaču došlo miesto na ukladanie. Pripoj GitHub v Nastaveniach.'); } };
+const saveUi = () => localStorage.setItem(LS_UI, JSON.stringify(ui));
+const saveCfg = () => localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+
+function writeFile(path, text){
+  const f = D.files[path];
+  if (f && f.text === text) return;
+  D.files[path] = {text, base: f ? f.base : null};
+  if (!D.dirty.includes(path)) D.dirty.push(path);
+  D.deleted = D.deleted.filter(p => p !== path);
+  saveLocal(); scheduleSync();
+}
+function removeFile(path){
+  const f = D.files[path]; if (!f) return;
+  delete D.files[path];
+  D.dirty = D.dirty.filter(p => p !== path);
+  if (f.base && !D.deleted.includes(path)) D.deleted.push(path);
+  saveLocal(); scheduleSync();
+}
+function saveCard(c){ c.upravene = nowIso(); cards[c.id] = c; writeFile(cardPath(c.id), serCard(c)); }
+function saveNote(n){ notes[n.id] = n; writeFile(notePath(n.id), serNote(n)); }
+
+/* ============ dotazy nad kartami ============ */
+const children = id => Object.values(cards).filter(c => (c.rodic||null) === (id||null)).sort((a,b) => a.poradie - b.poradie || a.id.localeCompare(b.id));
+function ancestors(id){ const out = []; let c = cards[id]; const seen = new Set(); while (c && c.rodic && cards[c.rodic] && !seen.has(c.rodic)){ seen.add(c.rodic); c = cards[c.rodic]; out.unshift(c); } return out; }
+function descendants(id){ const out = new Set(); const walk = x => children(x).forEach(k => { if (!out.has(k.id)){ out.add(k.id); walk(k.id); } }); walk(id); return out; }
+function rootOf(id){ const a = ancestors(id); return a.length ? a[0] : cards[id]; }
+function nextId(){ let m = 0; for (const id of Object.keys(cards)) { const n = parseInt(id.slice(PFX.length), 10); if (id.startsWith(PFX) && n > m) m = n; } return PFX + String(m+1).padStart(3,'0'); }
+const mentions = text => [...String(text||'').matchAll(/\[\[([A-Z]+-\d+)\]\]/g)].map(m => m[1]);
+const label = id => cards[id] ? cards[id].nazov || '(bez názvu)' : id;
+
+function backlinks(id){
+  const out = [];
+  for (const c of Object.values(cards)){
+    if (c.id === id) continue;
+    c.vztahy.forEach(v => { if (v.ciel === id) out.push({from:c.id, typ:v.typ, kind:'vztah'}); });
+    if (mentions(c.text).includes(id) || mentions(c.zhrnutie).includes(id)) out.push({from:c.id, kind:'zmienka'});
+  }
+  return out;
+}
+
+/* ============ komplikácie ============ */
+function complications(){
+  const out = [];
+  const add = (card, level, html, key) => out.push({card, level, html, key: key || card + html});
+  const live = c => c && c.stav !== 'zahodene';
+  const ch = id => `<span class="chip" data-open="${esc(id)}">${esc(label(id))}</span>`;
+  const pairs = new Set();
+  for (const c of Object.values(cards)){
+    if (!live(c)) continue;
+    if (!c.zhrnutie.trim()) add(c.id, 'info', 'Chýba krátke zhrnutie. Jednou až tromi vetami povedz, čo karta rieši.');
+    if (RANK[c.stav] >= 2 && c.otazky.length) add(c.id, 'warn', `Karta je ${STAV_N[c.stav].toLowerCase()}, ale má ${c.otazky.length} ${c.otazky.length === 1 ? 'otvorenú otázku' : 'otvorené otázky'}.`);
+    for (const v of c.vztahy){
+      const t = cards[v.ciel];
+      if (!t){ add(c.id, 'bad', `Vzťah „${VZTAHY[v.typ].n}“ vedie na kartu ${esc(v.ciel)}, ktorá už neexistuje.`); continue; }
+      if (t.stav === 'zahodene') add(c.id, 'warn', `Vzťah „${VZTAHY[v.typ].n}“ vedie na zahodenú kartu ${ch(t.id)}.`);
+      if (v.typ === 'zavisi_od' && live(t)){
+        if (RANK[c.stav] >= 2 && RANK[t.stav] < 2) add(c.id, 'warn', `Je ${STAV_N[c.stav].toLowerCase()}, ale závisí od karty ${ch(t.id)}, ktorá je ešte ${STAV_N[t.stav].toLowerCase()}.`);
+        if (c.verzia === '1' && t.verzia === 'neskor') add(c.id, 'warn', `Patrí do verzie 1, ale závisí od karty ${ch(t.id)} plánovanej na neskôr.`);
+      }
+      if (v.typ === 'v_rozpore_s' && live(t)){
+        const k = [c.id, t.id].sort().join('|');
+        if (!pairs.has(k)){ pairs.add(k); add(c.id, 'bad', `Je v rozpore s kartou ${ch(t.id)}. Rozhodni, ktorá platí, alebo rozpor vyrieš.`, 'rozpor'+k); add(t.id, 'bad', `Je v rozpore s kartou ${ch(c.id)}. Rozhodni, ktorá platí, alebo rozpor vyrieš.`, 'rozpor2'+k); }
+      }
+    }
+    const broken = [...new Set(mentions(c.text + ' ' + c.zhrnutie))].filter(id => !cards[id]);
+    if (broken.length) add(c.id, 'bad', `Text odkazuje na neexistujúce karty: ${broken.map(esc).join(', ')}.`);
+  }
+  // kruhové závislosti
+  const color = {}; const cyc = new Set();
+  const dfs = (id, stack) => {
+    color[id] = 1; stack.push(id);
+    for (const v of (cards[id]?.vztahy||[])) if (v.typ === 'zavisi_od' && cards[v.ciel]){
+      if (color[v.ciel] === 1){ const loop = stack.slice(stack.indexOf(v.ciel)); const k = [...loop].sort().join('|'); if (!cyc.has(k)){ cyc.add(k); loop.forEach(x => add(x, 'bad', `Kruhová závislosť: ${loop.concat(v.ciel).map(ch).join(' → ')}`, 'cyc'+k+x)); } }
+      else if (!color[v.ciel]) dfs(v.ciel, stack);
+    }
+    stack.pop(); color[id] = 2;
+  };
+  Object.keys(cards).forEach(id => { if (!color[id]) dfs(id, []); });
+  const order = {bad:0, warn:1, info:2};
+  return out.sort((a,b) => order[a.level] - order[b.level]);
+}
+
+/* ============ Markdown (jednoduchý) ============ */
+function inline(s){
+  s = esc(s);
+  s = s.replace(/\[\[([A-Z]+-\d+)\]\]/g, (m, id) => cards[id] ? `<span class="chip" data-open="${id}" title="${id}">${esc(label(id))}</span>` : `<span class="chip broken" title="Karta neexistuje">${id}</span>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  s = s.replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+function md(src){
+  const lines = String(src||'').replace(/\r\n/g,'\n').split('\n');
+  let html = '', list = null, para = [];
+  const flushP = () => { if (para.length){ html += `<p>${para.map(inline).join('<br>')}</p>`; para = []; } };
+  const flushL = () => { if (list){ html += `</${list}>`; list = null; } };
+  for (const ln of lines){
+    let m;
+    if (!ln.trim()){ flushP(); flushL(); continue; }
+    if ((m = ln.match(/^(#{1,3})\s+(.*)$/))){ flushP(); flushL(); const n = m[1].length; html += `<h${n}>${inline(m[2])}</h${n}>`; continue; }
+    if ((m = ln.match(/^\s*[-*]\s+(.*)$/))){ flushP(); if (list !== 'ul'){ flushL(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))){ flushP(); if (list !== 'ol'){ flushL(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    flushL(); para.push(ln);
+  }
+  flushP(); flushL();
+  return html;
+}
+
+/* ============ GitHub ============ */
+const gh = {
+  ok(){ return !!(cfg.owner && cfg.repo && cfg.token); },
+  async req(method, path, body){
+    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`, {
+      method, headers:{'Authorization':`Bearer ${cfg.token}`, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(body ? {'Content-Type':'application/json'} : {})},
+      body: body ? JSON.stringify(body) : undefined, cache:'no-store',
+    });
+    if (!r.ok){ let msg = ''; try { msg = (await r.json()).message || ''; } catch {} const e = new Error(msg || r.statusText); e.status = r.status; throw e; }
+    return r.status === 204 ? null : r.json();
+  },
+  async blob(sha){
+    const b = await this.req('GET', `/git/blobs/${sha}`);
+    const bin = atob(b.content.replace(/\n/g,''));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  },
+};
+const branch = () => cfg.branch || 'main';
+const tracked = p => p === GAME_FILE || ((p.startsWith('karty/') || p.startsWith('inbox/')) && p.endsWith('.md'));
+
+let syncState = {busy:false, err:null, again:false};
+const scheduleSync = debounce(() => sync(), 4000);
+window.addEventListener('online', () => sync());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && D.dirty.length + D.deleted.length) scheduleSync.flush(); else if (document.visibilityState === 'visible') sync(); });
+
+async function sync(waitFlag){
+  if (!gh.ok()) { renderSync(); return; }
+  if (syncState.busy){
+    if (!waitFlag) { syncState.again = true; return; }
+    while (syncState.busy) await new Promise(r => setTimeout(r, 100));
+  }
+  syncState.busy = true; syncState.err = null; renderSync();
+  try {
+    for (let attempt = 0; attempt < 3; attempt++){
+      const ref = await gh.req('GET', `/git/ref/heads/${encodeURIComponent(branch())}`);
+      const headSha = ref.object.sha;
+      const commit = await gh.req('GET', `/git/commits/${headSha}`);
+      let remote = {};
+      if (headSha !== D.head || D.dirty.length || D.deleted.length || !D.lastSync){
+        const tree = await gh.req('GET', `/git/trees/${commit.tree.sha}?recursive=1`);
+        tree.tree.filter(t => t.type === 'blob' && tracked(t.path)).forEach(t => remote[t.path] = t.sha);
+        await pull(remote);
+      }
+      const conflictPaths = new Set(D.conflicts.map(c => c.path));
+      const push = D.dirty.filter(p => !conflictPaths.has(p) && D.files[p]);
+      const del = D.deleted.filter(p => !conflictPaths.has(p));
+      if (!push.length && !del.length){ D.head = headSha; break; }
+      const entries = push.map(p => ({path:p, mode:'100644', type:'blob', content:D.files[p].text}))
+        .concat(del.filter(p => remote[p]).map(p => ({path:p, mode:'100644', type:'blob', sha:null})));
+      if (!entries.length){ D.deleted = D.deleted.filter(p => !del.includes(p)); D.head = headSha; break; }
+      const newTree = await gh.req('POST', '/git/trees', {base_tree: commit.tree.sha, tree: entries});
+      const ids = [...new Set(push.concat(del).filter(p => p !== GAME_FILE).map(p => p.split('/').pop().replace(/\.md$/,'')))];
+      const what = ids.filter(x => x.startsWith(PFX)).slice(0,6);
+      const nIn = ids.filter(x => !x.startsWith(PFX)).length;
+      let msg = 'Herná mapa: ' + [push.concat(del).includes(GAME_FILE) ? 'názov hry' : '', what.length ? what.join(', ') + (ids.length - nIn > 6 ? ' a ďalšie' : '') : '', nIn ? `inbox (${nIn})` : ''].filter(Boolean).join(' · ');
+      if (cfg.device) msg += ` [${cfg.device}]`;
+      const nc = await gh.req('POST', '/git/commits', {message: msg, tree: newTree.sha, parents:[headSha]});
+      try {
+        await gh.req('PATCH', `/git/refs/heads/${encodeURIComponent(branch())}`, {sha: nc.sha, force:false});
+      } catch(e){ if (e.status === 422 || e.status === 409) continue; throw e; }
+      const t2 = await gh.req('GET', `/git/trees/${newTree.sha}?recursive=1`);
+      const shaOf = {}; t2.tree.forEach(t => shaOf[t.path] = t.sha);
+      push.forEach(p => { if (D.files[p]) D.files[p].base = shaOf[p] || D.files[p].base; });
+      D.dirty = D.dirty.filter(p => !push.includes(p));
+      D.deleted = D.deleted.filter(p => !del.includes(p));
+      D.head = nc.sha;
+      break;
+    }
+    D.lastSync = nowIso();
+    saveLocal();
+  } catch(e){
+    syncState.err = e.status === 401 ? 'GitHub odmietol token. Skontroluj ho v Nastaveniach.' :
+      e.status === 404 ? 'Repozitár sa nenašiel, alebo k nemu token nemá prístup.' :
+      e.status === 409 ? 'Repozitár je prázdny. Najprv do neho treba pridať aspoň README.' :
+      (navigator.onLine === false || e instanceof TypeError) ? 'Si offline. Zmeny ostávajú v tomto zariadení a odošlú sa neskôr.' : `Ukladanie zlyhalo: ${e.message}`;
+  } finally {
+    syncState.busy = false; renderSync();
+    if (syncState.again){ syncState.again = false; setTimeout(sync, 300); }
+  }
+}
+async function pull(remote){
+  let changed = false;
+  const dirty = new Set(D.dirty);
+  for (const [p, sha] of Object.entries(remote)){
+    const f = D.files[p];
+    if (f && f.base === sha) continue;
+    if (D.deleted.includes(p) && f === undefined){
+      // lokálne zmazané; ak sa medzitým zmenilo na GitHube, je to konflikt
+      continue;
+    }
+    const text = await gh.blob(sha);
+    if (f && dirty.has(p)){
+      if (f.text === text){ f.base = sha; D.dirty = D.dirty.filter(x => x !== p); continue; }
+      if (!D.conflicts.some(c => c.path === p)) D.conflicts.push({path:p, theirs:text, sha});
+      continue;
+    }
+    D.files[p] = {text, base: sha}; changed = true;
+  }
+  for (const p of Object.keys(D.files)){
+    if (!tracked(p)) continue;
+    const f = D.files[p];
+    if (f.base && !(p in remote)){
+      if (dirty.has(p)) f.base = null; else { delete D.files[p]; changed = true; }
+    }
+  }
+  D.deleted = D.deleted.filter(p => p in remote);
+  if (changed){ rebuild(); safeRender(); }
+  if (D.conflicts.length) renderSync();
+}
+// keď práve píšeš, prekreslenie počká, kým opustíš pole (aby sa nestratil kurzor)
+function safeRender(){
+  const a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && !a.closest('.scrim')){
+    a.addEventListener('blur', () => setTimeout(() => { if (!document.activeElement || !['TEXTAREA','INPUT'].includes(document.activeElement.tagName)) render(); }, 200), {once:true});
+    return;
+  }
+  render();
+}
+function resolveConflict(path, keep){
+  const c = D.conflicts.find(x => x.path === path); if (!c) return;
+  if (keep === 'mine'){ D.files[path].base = c.sha; }
+  else { D.files[path] = {text:c.theirs, base:c.sha}; D.dirty = D.dirty.filter(p => p !== path); }
+  D.conflicts = D.conflicts.filter(x => x.path !== path);
+  saveLocal(); rebuild(); render(); scheduleSync();
+}
+
+/* ============ akcie ============ */
+function createCard(parent, nazov){
+  const id = nextId();
+  const sib = children(parent || null);
+  const c = {id, nazov: nazov || '', rodic: parent || null, poradie: sib.length ? Math.max(...sib.map(s => s.poradie)) + 1 : 1, stav:'napad', verzia: parent && cards[parent] ? cards[parent].verzia : '', zhrnutie:'', vztahy:[], otazky:[], rozmrazenia:[], text:'', upravene:''};
+  saveCard(c);
+  if (parent){ ui.closed = ui.closed.filter(x => x !== parent); }
+  ui.sel = id; ui.view = 'scenar'; ui.editText = true; saveUi();
+  render();
+  setTimeout(() => { const t = $('#cTitle'); if (t){ t.focus(); t.select(); } }, 30);
+  return c;
+}
+function deleteCard(id){
+  const c = cards[id]; if (!c) return;
+  if (children(id).length){ toast('Najprv presuň alebo zmaž podkarty.'); return; }
+  const refs = backlinks(id).length;
+  confirmBox('Zmazať kartu?', `Karta „${c.nazov || id}“ sa natrvalo odstráni${refs ? ` a ${refs} ${refs === 1 ? 'odkaz na ňu prestane' : 'odkazov na ňu prestane'} fungovať` : ''}. Ak ju chceš len odložiť, nastav jej stav Zahodené. Na GitHube ostane v histórii.`, 'Zmazať kartu', () => {
+    delete cards[id]; removeFile(cardPath(id)); ui.sel = c.rodic && cards[c.rodic] ? c.rodic : null; saveUi(); render();
+  });
+}
+function moveCard(id, dir){
+  const c = cards[id]; const sib = children(c.rodic);
+  const i = sib.findIndex(s => s.id === id), j = i + dir;
+  if (j < 0 || j >= sib.length) return;
+  sib.forEach((s, k) => s.poradie = k + 1);
+  [sib[i].poradie, sib[j].poradie] = [sib[j].poradie, sib[i].poradie];
+  sib.forEach(s => { const f = D.files[cardPath(s.id)]; if (!f || parseCard(f.text).poradie !== s.poradie) saveCard(s); });
+  render();
+}
+function reparent(id, parent){
+  const c = cards[id]; parent = parent || null;
+  if (parent === id || descendants(id).has(parent)) return;
+  const sib = children(parent);
+  c.rodic = parent; c.poradie = sib.length ? Math.max(...sib.map(s => s.poradie)) + 1 : 1;
+  saveCard(c); if (parent) ui.closed = ui.closed.filter(x => x !== parent); saveUi(); render();
+}
+function addNote(text){
+  text = text.trim(); if (!text) return false;
+  const id = 'N-' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  saveNote({id, kedy: nowIso(), text});
+  return true;
+}
+function removeNote(id){ delete notes[id]; removeFile(notePath(id)); }
+
+/* ============ dialógy ============ */
+function modal(html, onMount){
+  const s = document.createElement('div'); s.className = 'scrim';
+  s.innerHTML = `<div class="modal glass" role="dialog" aria-modal="true">${html}</div>`;
+  const close = () => { s.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  s.addEventListener('mousedown', e => { if (e.target === s) close(); });
+  document.addEventListener('keydown', key);
+  document.body.appendChild(s);
+  onMount && onMount(s.firstElementChild, close);
+  return close;
+}
+function confirmBox(title, text, okLabel, onOk){
+  modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="acts"><button class="btn ghost" data-x>Zrušiť</button><button class="btn primary" data-ok>${esc(okLabel)}</button></div>`, (m, close) => {
+    m.querySelector('[data-x]').onclick = close; const ok = m.querySelector('[data-ok]'); ok.onclick = () => { close(); onOk(); }; ok.focus();
+  });
+}
+function askText(title, text, placeholder, okLabel, onOk){
+  modal(`<h2>${esc(title)}</h2><p class="hint">${esc(text)}</p><input type="text" placeholder="${esc(placeholder)}"><div class="err" hidden></div><div class="acts"><button class="btn ghost" data-x>Zrušiť</button><button class="btn primary" data-ok>${esc(okLabel)}</button></div>`, (m, close) => {
+    const inp = m.querySelector('input'), err = m.querySelector('.err');
+    const go = () => { if (!inp.value.trim()){ err.hidden = false; err.textContent = 'Napíš dôvod.'; inp.focus(); return; } close(); onOk(inp.value.trim()); };
+    inp.oninput = () => err.hidden = true;
+    inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+    m.querySelector('[data-x]').onclick = close; m.querySelector('[data-ok]').onclick = go; inp.focus();
+  });
+}
+function cardPicker(title, hint, exclude, onPick, allowRoot){
+  modal(`<div class="palette"><h2 style="margin:4px 6px 2px">${esc(title)}</h2><p class="hint" style="margin:0 6px 8px">${esc(hint)}</p><input type="search" placeholder="Hľadaj podľa názvu alebo ID" aria-label="Hľadať kartu"><div class="results" role="listbox"></div></div>`, (m, close) => {
+    const inp = m.querySelector('input'), res = m.querySelector('.results'); let idx = 0, items = [];
+    const draw = () => {
+      const q = norm(inp.value);
+      items = Object.values(cards).filter(c => !exclude || !exclude.has(c.id)).filter(c => !q || norm(c.nazov + ' ' + c.id).includes(q)).sort((a,b) => a.nazov.localeCompare(b.nazov, 'sk')).slice(0, 40);
+      if (allowRoot && (!q || norm('najvyssia uroven bez nadradenej').includes(q))) items.unshift({id:'', nazov:'Najvyššia úroveň (bez nadradenej karty)'});
+      idx = Math.min(idx, Math.max(items.length - 1, 0));
+      res.innerHTML = items.length ? items.map((c, i) => `<button role="option" aria-selected="${i === idx}" data-i="${i}"><small>${esc(c.id)}</small><span>${esc(c.nazov || '(bez názvu)')}</span><em>${c.id ? esc(ancestors(c.id).map(a => a.nazov).join(' › ')) : ''}</em></button>`).join('') : '<p class="none" style="padding:8px 10px">Nič sa nenašlo.</p>';
+    };
+    res.onclick = e => { const b = e.target.closest('[data-i]'); if (b){ close(); onPick(items[+b.dataset.i].id); } };
+    inp.oninput = () => { idx = 0; draw(); };
+    inp.onkeydown = e => {
+      if (e.key === 'ArrowDown'){ idx = Math.min(idx + 1, items.length - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp'){ idx = Math.max(idx - 1, 0); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter' && items[idx]){ close(); onPick(items[idx].id); }
+    };
+    draw(); inp.focus();
+  });
+}
+function openSearch(){
+  modal(`<div class="palette"><input type="search" placeholder="Hľadaj karty, text, otázky… alebo napíš príkaz" aria-label="Hľadať"><div class="results" role="listbox"></div></div>`, (m, close) => {
+    const inp = m.querySelector('input'), res = m.querySelector('.results'); let idx = 0, items = [];
+    const cmds = [
+      {t:'Nová karta na najvyššej úrovni', run:() => createCard(null)},
+      {t:'Otvoriť inbox', run:() => go('inbox')},
+      {t:'Otvoriť prehľad', run:() => go('prehlad')},
+      {t:'Nastavenia a GitHub', run:() => go('nastavenia')},
+    ];
+    const draw = () => {
+      const q = norm(inp.value.trim());
+      const found = Object.values(cards).map(c => {
+        let score = 0, where = '';
+        if (!q) score = 1;
+        else if (norm(c.id).includes(q)) score = 5;
+        else if (norm(c.nazov).includes(q)) score = 4;
+        else if (norm(c.zhrnutie).includes(q)) { score = 3; where = c.zhrnutie; }
+        else if (norm(c.otazky.join(' ')).includes(q)) { score = 2; where = c.otazky.find(o => norm(o).includes(q)); }
+        else if (norm(c.text).includes(q)) { score = 1; const i = norm(c.text).indexOf(q); where = c.text.slice(Math.max(0, i - 20), i + 60); }
+        return {c, score, where};
+      }).filter(x => x.score).sort((a,b) => b.score - a.score || (b.c.upravene||'').localeCompare(a.c.upravene||'')).slice(0, 12);
+      items = found.map(f => ({html:`<small>${esc(f.c.id)}</small><span>${esc(f.c.nazov || '(bez názvu)')}</span><em>${esc(f.where || ancestors(f.c.id).map(a => a.nazov).join(' › '))}</em>`, run:() => openCard(f.c.id)}))
+        .concat(cmds.filter(c => !q || norm(c.t).includes(q)).map(c => ({html:`<small>príkaz</small><span>${esc(c.t)}</span>`, run:c.run})));
+      idx = Math.min(idx, Math.max(items.length - 1, 0));
+      res.innerHTML = items.map((x, i) => `<button role="option" aria-selected="${i === idx}" data-i="${i}">${x.html}</button>`).join('') || '<p class="none" style="padding:8px 10px">Nič sa nenašlo.</p>';
+    };
+    res.onclick = e => { const b = e.target.closest('[data-i]'); if (b){ close(); items[+b.dataset.i].run(); } };
+    inp.oninput = () => { idx = 0; draw(); };
+    inp.onkeydown = e => {
+      if (e.key === 'ArrowDown'){ idx = Math.min(idx + 1, items.length - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp'){ idx = Math.max(idx - 1, 0); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter' && items[idx]){ close(); items[idx].run(); }
+    };
+    draw(); inp.focus();
+  });
+}
+function showConflicts(){
+  if (!D.conflicts.length) return;
+  const rows = D.conflicts.map(c => {
+    const mine = D.files[c.path] ? parseCard(D.files[c.path].text) : null, theirs = c.path.startsWith('karty/') ? parseCard(c.theirs) : null;
+    const name = theirs ? `${theirs.id} ${theirs.nazov}` : c.path;
+    return `<div style="border-top:1px solid var(--glass-line);padding:10px 0"><b>${esc(name)}</b><p class="hint" style="margin:4px 0 8px">Na tomto zariadení: upravené ${esc(kedy(mine && mine.upravene))}. Na GitHube: upravené ${esc(kedy(theirs && theirs.upravene))}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-k="mine" data-p="${esc(c.path)}">Ponechať verziu z tohto zariadenia</button><button class="btn small" data-k="theirs" data-p="${esc(c.path)}">Prevziať verziu z GitHubu</button></div></div>`;
+  }).join('');
+  modal(`<h2>Karta sa zmenila na dvoch miestach</h2><p class="hint">Kým si ju upravoval tu, niekto ju zmenil aj inde (napríklad na inom zariadení alebo agent). Vyber, ktorá verzia platí. Tá druhá ostane v histórii na GitHube.</p>${rows}<div class="acts"><button class="btn ghost" data-x>Neskôr</button></div>`, (m, close) => {
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { resolveConflict(b.dataset.p, b.dataset.k); close(); if (D.conflicts.length) showConflicts(); });
+  });
+}
+
+/* ============ navigácia ============ */
+function go(view){ ui.view = view; if (view !== 'scenar') ui.mobileCard = false; saveUi(); render(); window.scrollTo(0,0); }
+function openCard(id){ if (!cards[id]) return; ui.sel = id; ui.view = 'scenar'; ui.mobileCard = true; ancestors(id).forEach(a => ui.closed = ui.closed.filter(x => x !== a.id)); saveUi(); render(); window.scrollTo(0,0); }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o && !o.closest('.ac')){ e.preventDefault(); openCard(o.dataset.open); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); if (!$('.scrim')) openSearch(); }
+});
+
+/* ============ vykresľovanie ============ */
+function renderSync(){
+  const el = $('#sync'); if (!el) return;
+  let cls = 'local', txt = 'Len v tomto prehliadači', tip = 'GitHub nie je pripojený. Pripoj ho v Nastaveniach.';
+  const pending = D.dirty.length + D.deleted.length;
+  if (gh.ok()){
+    if (D.conflicts.length){ cls = 'bad'; txt = `Konflikt (${D.conflicts.length})`; tip = 'Klikni a vyber, ktorá verzia platí.'; }
+    else if (syncState.busy){ cls = 'busy'; txt = 'Ukladám na GitHub…'; tip = ''; }
+    else if (syncState.err){ cls = 'bad'; txt = pending ? `Neuložené na GitHube (${pending})` : 'Chyba spojenia'; tip = syncState.err; }
+    else if (pending){ cls = 'busy'; txt = 'Čaká na uloženie'; tip = ''; }
+    else { cls = 'ok'; txt = 'Uložené na GitHube'; tip = D.lastSync ? 'Naposledy ' + kedy(D.lastSync) : ''; }
+  }
+  el.className = 'sync ' + cls; el.title = tip;
+  el.innerHTML = `<i></i><span>${esc(txt)}</span>`;
+}
+
+function render(){
+  document.documentElement.dataset.theme = ui.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const nInbox = Object.keys(notes).length;
+  const vb = (v, icon, t, extra='') => `<button class="vbtn" data-view="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${icon}${t}${extra}</button>`;
+  $('#app').innerHTML = `
+  <header class="top glass">
+    <div class="brand"><b>Herná mapa</b><span>${esc(gameName || 'scenár a pravidlá')}</span></div>
+    <nav class="views" aria-label="Časti">
+      ${vb('prehlad', I.over, 'Prehľad')}${vb('scenar', I.tree, 'Scenár')}${vb('inbox', I.inbox, 'Inbox', nInbox ? ` <span class="count">${nInbox}</span>` : '')}
+    </nav>
+    <span class="spacer"></span>
+    <button class="searchbtn" id="openSearch">${I.search}<span>Hľadať</span><kbd>Ctrl K</kbd></button>
+    <button class="sync" id="sync"></button>
+    <button class="iconbtn" id="theme" aria-label="Prepnúť svetlý a tmavý režim">${document.documentElement.dataset.theme === 'dark' ? I.sun : I.moon}</button>
+    <button class="iconbtn" data-view="nastavenia" aria-label="Nastavenia">${I.gear}</button>
+  </header>
+  <main id="main"></main>
+  <nav class="mobnav glass" aria-label="Časti">
+    <button data-view="prehlad" ${ui.view === 'prehlad' ? 'aria-current="page"' : ''}>${I.over}Prehľad</button>
+    <button data-view="scenar" ${ui.view === 'scenar' ? 'aria-current="page"' : ''}>${I.tree}Scenár</button>
+    <button data-view="inbox" ${ui.view === 'inbox' ? 'aria-current="page"' : ''}>${I.inbox}Inbox${nInbox ? ` (${nInbox})` : ''}</button>
+    <button id="mSearch">${I.search}Hľadať</button>
+  </nav>`;
+  $('#app').querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
+  $('#openSearch').onclick = openSearch; $('#mSearch').onclick = openSearch;
+  $('#theme').onclick = () => { ui.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveUi(); render(); };
+  $('#sync').onclick = () => { if (D.conflicts.length) showConflicts(); else if (!gh.ok()) go('nastavenia'); else sync(); };
+  renderSync();
+  const main = $('#main');
+  if (ui.view === 'prehlad') renderOverview(main);
+  else if (ui.view === 'inbox') renderInbox(main);
+  else if (ui.view === 'nastavenia') renderSettings(main);
+  else renderScenar(main);
+}
+
+/* ---------- Scenár ---------- */
+function renderScenar(main){
+  if (!Object.keys(cards).length){
+    main.innerHTML = `<div class="emptyst"><h2>Tu začne tvoja hra</h2><p>Herná mapa je zatiaľ prázdna. Vytvor prvú kartu a pod ňu podkarty. Postupne z nich poskladáš scenár, pravidlá a štruktúru hry.</p>
+      <div class="btns"><button class="btn primary" id="first">${I.plus}Vytvoriť prvú kartu</button><button class="btn ghost" id="skeleton">Pridať navrhnutú osnovu (5 hlavných vetiev)</button></div></div>`;
+    $('#first').onclick = () => createCard(null);
+    $('#skeleton').onclick = () => {
+      const base = [
+        ['Jadro a mantinely','Hra v jednej vete, čo hráč prežíva, piliere a čo hra nie je.'],
+        ['Herná slučka','Čo hráč robí za minútu, za deň a za volebné obdobie.'],
+        ['Príbeh a kariéra','Začiatok, kariérna dráha, udalosti a koniec hry.'],
+        ['Spracovanie','Menu, rozhranie, 3D svet a ovládanie.'],
+        ['Rozsah','Čo patrí do prvej hrateľnej verzie a čo príde neskôr.'],
+      ];
+      base.forEach(([n, z], i) => { const id = nextId(); saveCard({id, nazov:n, rodic:null, poradie:i+1, stav:'napad', verzia:'', zhrnutie:z, vztahy:[], otazky:[], rozmrazenia:[], text:'', upravene:''}); });
+      ui.sel = null; saveUi(); render();
+    };
+    return;
+  }
+  const c = ui.sel && cards[ui.sel];
+  main.innerHTML = `<div class="cols ${c && ui.mobileCard ? 'hascard' : 'hastree-only'}">
+    <aside class="pane glass treep" aria-label="Strom kariet"></aside>
+    <article class="pane glass card" aria-label="Karta"></article>
+    <aside class="pane glass ctx" aria-label="Súvislosti"></aside></div>`;
+  renderTree($('.treep', main));
+  if (c){ renderCard($('.card', main), c); renderContext($('.ctx', main), c); }
+  else {
+    $('.card', main).innerHTML = `<div class="emptyst" style="margin-top:8vh"><h2>Vyber kartu v strome</h2><p>Alebo vytvor novú. Ctrl K otvorí hľadanie.</p><div class="btns"><button class="btn primary" id="nr">${I.plus}Nová karta</button></div></div>`;
+    $('#nr').onclick = () => createCard(null);
+    $('.ctx', main).innerHTML = '<p class="none">Tu uvidíš vzťahy a komplikácie vybranej karty.</p>';
+  }
+}
+function renderTree(el){
+  el.innerHTML = `<div class="treehead"><input type="search" id="tf" placeholder="Filtrovať strom" aria-label="Filtrovať strom" value="${esc(ui.filter||'')}"></div><ul class="tree" role="tree"></ul><button class="btn ghost small newroot" id="newroot">${I.plus}Nová karta na najvyššej úrovni</button>`;
+  const q = norm(ui.filter || '');
+  const match = c => !q || norm(c.nazov + ' ' + c.id).includes(q);
+  const visible = new Set();
+  if (q) Object.values(cards).forEach(c => { if (match(c)){ visible.add(c.id); ancestors(c.id).forEach(a => visible.add(a.id)); } });
+  const build = (parent) => children(parent).filter(c => !q || visible.has(c.id)).map(c => {
+    const kids = children(c.id);
+    const open = q ? true : !ui.closed.includes(c.id);
+    return `<li role="treeitem" aria-expanded="${kids.length ? open : ''}"><div class="trow ${ui.sel === c.id ? 'sel' : ''} ${c.stav === 'zahodene' ? 'zah' : ''}" data-id="${c.id}">
+      ${kids.length ? `<button class="tw ${open ? 'open' : ''}" data-tog="${c.id}" aria-label="${open ? 'Zbaliť' : 'Rozbaliť'}">${I.chev}</button>` : '<span class="tw"></span>'}
+      <span class="dot ${c.stav}" title="${STAV_N[c.stav]}"></span><span class="tt">${esc(c.nazov || '(bez názvu)')}</span>
+      <button class="tadd" data-add="${c.id}" aria-label="Pridať podkartu" title="Pridať podkartu">${I.plus}</button></div>
+      ${kids.length && open ? `<ul role="group">${build(c.id)}</ul>` : ''}</li>`;
+  }).join('');
+  $('.tree', el).innerHTML = build(null) || '<p class="none">Filtru nič nezodpovedá.</p>';
+  const tf = $('#tf', el);
+  tf.oninput = debounce(() => { ui.filter = tf.value; saveUi(); renderTree(el); const n = $('#tf', el); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 150);
+  $('#newroot', el).onclick = () => createCard(null);
+  $('.tree', el).onclick = e => {
+    const t = e.target.closest('[data-tog]'); if (t){ e.stopPropagation(); const id = t.dataset.tog; ui.closed = ui.closed.includes(id) ? ui.closed.filter(x => x !== id) : ui.closed.concat(id); saveUi(); renderTree(el); return; }
+    const a = e.target.closest('[data-add]'); if (a){ e.stopPropagation(); createCard(a.dataset.add); return; }
+    const r = e.target.closest('.trow'); if (r) openCard(r.dataset.id);
+  };
+}
+function renderCard(el, c){
+  const frozen = c.stav === 'zmrazene';
+  const dis = frozen ? 'disabled' : '';
+  const path = ancestors(c.id);
+  const kids = children(c.id);
+  const histUrl = gh.ok() ? `https://github.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/commits/${encodeURIComponent(branch())}/${cardPath(c.id)}` : '';
+  el.innerHTML = `
+    <button class="btn ghost small backbtn" id="back">${I.back}Strom</button>
+    <div class="crumbs">${path.map(a => `<button data-open="${a.id}">${esc(a.nazov || a.id)}</button><span>›</span>`).join('')}<span>${esc(c.id)}</span></div>
+    <div class="cardhead"><span class="stamp" title="ID karty">${esc(c.id)}</span><input id="cTitle" class="title" type="text" value="${esc(c.nazov)}" placeholder="Názov karty" aria-label="Názov karty" ${dis}></div>
+    ${frozen ? `<div class="frozen"><span>Karta je zmrazená. Mení sa len vedome, s uvedením dôvodu.</span><button class="btn small" id="unfreeze">Rozmraziť</button></div>` : ''}
+    <div class="meta">
+      <div class="seg" role="group" aria-label="Stav">${STAVY.map(s => `<button data-stav="${s.k}" aria-pressed="${c.stav === s.k}" ${frozen && s.k !== 'zmrazene' ? 'disabled' : ''}><span class="dot ${s.k}"></span>${s.n}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Verzia hry">${VERZIE.map(v => `<button data-ver="${v.k}" aria-pressed="${c.verzia === v.k}" ${dis}>${v.n}</button>`).join('')}</div>
+    </div>
+    <label class="f" for="cSum">Krátke zhrnutie</label>
+    <textarea id="cSum" class="summary" rows="2" placeholder="Jednou až tromi vetami: čo to je a prečo to v hre je." ${dis}>${esc(c.zhrnutie)}</textarea>
+    <div class="tabsmall"><span class="lbl">Podrobnosti</span>${frozen ? '' : `<div class="seg"><button data-mode="edit" aria-pressed="${ui.editText}">Písať</button><button data-mode="read" aria-pressed="${!ui.editText}">Čítať</button></div>`}</div>
+    <div class="textwrap">${ui.editText && !frozen
+      ? `<textarea id="cText" class="bodyedit" placeholder="Opíš, ako to má vyzerať a fungovať. Napíš @ a názov inej karty, vloží sa odkaz. Nadpis začni #, odrážku pomlčkou.">${esc(c.text)}</textarea>`
+      : `<div class="bodyread">${c.text.trim() ? md(c.text) : '<p class="empty">Zatiaľ bez podrobností.</p>'}</div>`}</div>
+    <div class="tabsmall"><span class="lbl">Otvorené otázky (${c.otazky.length})</span></div>
+    <ul class="qlist">${c.otazky.map((q, i) => `<li><span>${inline(q)}</span>${frozen ? '' : `<button class="btn ghost small" data-qdone="${i}" title="Otázka je vyriešená, odstrániť ju">Vyriešené</button>`}</li>`).join('') || '<li class="none">Žiadne.</li>'}</ul>
+    ${frozen ? '' : `<div class="addrow"><input type="text" id="qNew" placeholder="Pridať otázku, ktorú treba rozhodnúť"><button class="btn small" id="qAdd">Pridať</button></div>`}
+    <div class="tabsmall"><span class="lbl">Podkarty (${kids.length})</span><button class="btn ghost small" id="addKid">${I.plus}Pridať podkartu</button></div>
+    <div class="kids">${kids.map(k => `<span class="chip" data-open="${k.id}"><span class="dot ${k.stav}"></span>${esc(k.nazov || k.id)}</span>`).join('') || '<span class="none">Žiadne.</span>'}</div>
+    <div class="cardfoot">
+      <span>Upravené ${esc(kedy(c.upravene))}</span>
+      ${histUrl ? `<a href="${histUrl}" target="_blank" rel="noopener">História zmien na GitHube</a>` : ''}
+      <span class="spacer"></span>
+      <div class="mover">
+        <button class="btn ghost small" id="mvUp" title="Posunúť vyššie" aria-label="Posunúť vyššie">${I.up}</button>
+        <button class="btn ghost small" id="mvDown" title="Posunúť nižšie" aria-label="Posunúť nižšie">${I.down}</button>
+        <button class="btn ghost small" id="mvTo">Presunúť pod…</button>
+        <button class="btn ghost small danger" id="del">Zmazať</button>
+      </div>
+    </div>`;
+
+  const save = debounce(() => saveCard(c), 500);
+  const title = $('#cTitle', el);
+  title.oninput = () => { c.nazov = title.value; save(); const r = document.querySelector(`.trow[data-id="${c.id}"] .tt`); if (r) r.textContent = c.nazov || '(bez názvu)'; };
+  title.onblur = () => save.flush();
+  title.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); ($('#cSum', el)).focus(); } };
+  const sum = $('#cSum', el);
+  sum.oninput = () => { c.zhrnutie = sum.value; save(); };
+  sum.onblur = () => { save.flush(); renderContextAgain(c); };
+  el.querySelectorAll('[data-stav]').forEach(b => b.onclick = () => {
+    const k = b.dataset.stav; if (k === c.stav) return;
+    if (c.stav === 'zmrazene') return;
+    c.stav = k; saveCard(c); render();
+  });
+  el.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { c.verzia = b.dataset.ver; saveCard(c); render(); });
+  el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { save.flush(); ui.editText = b.dataset.mode === 'edit'; saveUi(); render(); });
+  const tx = $('#cText', el);
+  if (tx){
+    const autosize = () => { tx.style.height = 'auto'; tx.style.height = Math.max(260, tx.scrollHeight + 4) + 'px'; };
+    autosize();
+    tx.addEventListener('input', () => { c.text = tx.value; save(); autosize(); });
+    tx.addEventListener('blur', () => { save.flush(); setTimeout(() => renderContextAgain(c), 150); });
+    attachMention(tx, c.id);
+  }
+  const uf = $('#unfreeze', el);
+  if (uf) uf.onclick = () => askText('Rozmraziť kartu', 'Zmrazená karta sa mení len vedome. Prečo ju otváraš? Dôvod sa uloží ku karte.', 'Napríklad: pri hraní sa ukázalo, že výber mapy je zdĺhavý', 'Rozmraziť', why => {
+    c.rozmrazenia = (c.rozmrazenia||[]).concat(`${new Date().toLocaleDateString('sk-SK')}: ${why}`); c.stav = 'rozhodnute'; saveCard(c); render();
+  });
+  el.querySelectorAll('[data-qdone]').forEach(b => b.onclick = () => { c.otazky.splice(+b.dataset.qdone, 1); saveCard(c); render(); });
+  const qn = $('#qNew', el);
+  if (qn){ const add = () => { const v = qn.value.trim(); if (!v) return; c.otazky.push(v); saveCard(c); render(); setTimeout(() => $('#qNew') && $('#qNew').focus(), 20); };
+    $('#qAdd', el).onclick = add; qn.onkeydown = e => { if (e.key === 'Enter') add(); }; }
+  $('#addKid', el).onclick = () => { save.flush(); createCard(c.id); };
+  $('#mvUp', el).onclick = () => moveCard(c.id, -1);
+  $('#mvDown', el).onclick = () => moveCard(c.id, 1);
+  $('#mvTo', el).onclick = () => { const ex = descendants(c.id); ex.add(c.id); cardPicker('Presunúť pod…', `Vyber, pod ktorú kartu má „${c.nazov || c.id}“ patriť.`, ex, p => reparent(c.id, p), true); };
+  $('#del', el).onclick = () => deleteCard(c.id);
+  $('#back', el).onclick = () => { ui.mobileCard = false; saveUi(); render(); };
+}
+function renderContextAgain(c){ const el = document.querySelector('.ctx'); if (el && cards[c.id]) renderContext(el, cards[c.id]); }
+function renderContext(el, c){
+  const frozen = c.stav === 'zmrazene';
+  const back = backlinks(c.id);
+  const issues = complications().filter(x => x.card === c.id);
+  const ic = l => l === 'info' ? I.info : I.warn;
+  el.innerHTML = `
+    <section><h3>Vzťahy</h3>
+      ${c.vztahy.map((v, i) => `<div class="rel"><span class="rl">${VZTAHY[v.typ].n}</span>${cards[v.ciel] ? `<span class="chip" data-open="${v.ciel}"><span class="dot ${cards[v.ciel].stav}"></span>${esc(label(v.ciel))}</span>` : `<span class="chip broken">${esc(v.ciel)}</span>`}${frozen ? '' : `<button class="x" data-rm="${i}" aria-label="Odstrániť vzťah">×</button>`}</div>`).join('') || '<p class="none">Zatiaľ žiadne.</p>'}
+      ${frozen ? '' : `<div class="relform"><select id="relType" aria-label="Druh vzťahu">${Object.entries(VZTAHY).map(([k, v]) => `<option value="${k}">${v.n}…</option>`).join('')}</select><button class="btn small" id="relAdd">${I.plus}Pridať vzťah</button></div>`}
+    </section>
+    <section><h3>Odkazuje sem</h3>
+      ${back.map(b => `<div class="rel"><span class="rl">${b.kind === 'vztah' ? VZTAHY[b.typ].r : 'spomína ju'}</span><span class="chip" data-open="${b.from}"><span class="dot ${cards[b.from].stav}"></span>${esc(label(b.from))}</span></div>`).join('') || '<p class="none">Nič. Žiadna iná karta na ňu zatiaľ neodkazuje.</p>'}
+    </section>
+    <section><h3>Komplikácie</h3>
+      ${issues.map(x => `<div class="issue ${x.level}">${ic(x.level)}<div>${x.html}</div></div>`).join('') || '<p class="none">Žiadne. Karta je v poriadku.</p>'}
+    </section>
+    ${c.rozmrazenia && c.rozmrazenia.length ? `<section><h3>Rozmrazenia</h3>${c.rozmrazenia.map(r => `<p class="none" style="margin:4px 0">${esc(r)}</p>`).join('')}</section>` : ''}`;
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { c.vztahy.splice(+b.dataset.rm, 1); saveCard(c); renderContext(el, c); });
+  const ra = $('#relAdd', el);
+  if (ra) ra.onclick = () => {
+    const typ = $('#relType', el).value;
+    const ex = new Set([c.id, ...c.vztahy.filter(v => v.typ === typ).map(v => v.ciel)]);
+    cardPicker(`${c.nazov || c.id} ${VZTAHY[typ].n}…`, 'Vyber kartu, na ktorú vzťah vedie.', ex, id => { if (!id) return; c.vztahy.push({typ, ciel:id}); saveCard(c); renderContext(el, c); });
+  };
+}
+// @ odkazy v texte
+function attachMention(tx, selfId){
+  let box = null, items = [], idx = 0, start = -1;
+  const close = () => { if (box){ box.remove(); box = null; } start = -1; };
+  const place = () => { box.style.top = (tx.offsetTop + tx.offsetHeight + 4) + 'px'; };
+  const draw = q => {
+    const nq = norm(q);
+    items = Object.values(cards).filter(c => c.id !== selfId && (!nq || norm(c.nazov + ' ' + c.id).includes(nq))).sort((a,b) => (norm(a.nazov).startsWith(nq) ? 0 : 1) - (norm(b.nazov).startsWith(nq) ? 0 : 1) || a.nazov.localeCompare(b.nazov,'sk')).slice(0, 7);
+    if (!items.length){ close(); return; }
+    if (!box){ box = document.createElement('div'); box.className = 'ac'; box.setAttribute('role','listbox'); tx.parentElement.appendChild(box);
+      box.onmousedown = e => { e.preventDefault(); const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); }; }
+    idx = Math.min(idx, items.length - 1);
+    box.innerHTML = items.map((c, i) => `<button type="button" role="option" aria-selected="${i === idx}" data-i="${i}"><small>${c.id}</small>${esc(c.nazov || '(bez názvu)')}</button>`).join('');
+    place();
+  };
+  const pick = i => {
+    const c = items[i]; if (!c) return;
+    const pos = tx.selectionStart;
+    tx.value = tx.value.slice(0, start) + `[[${c.id}]]` + tx.value.slice(pos);
+    const np = start + c.id.length + 4; tx.setSelectionRange(np, np);
+    close(); tx.dispatchEvent(new Event('input'));
+  };
+  tx.addEventListener('input', () => {
+    const pos = tx.selectionStart, before = tx.value.slice(0, pos);
+    const m = before.match(/(^|[\s(])@([^\s@\[\]]{0,30}(?: [^\s@\[\]]{1,30}){0,2})$/u);
+    if (m){ start = pos - m[2].length - 1; draw(m[2]); } else close();
+  });
+  tx.addEventListener('keydown', e => {
+    if (!box) return;
+    if (e.key === 'ArrowDown'){ idx = Math.min(idx + 1, items.length - 1); draw(tx.value.slice(start + 1, tx.selectionStart)); e.preventDefault(); }
+    else if (e.key === 'ArrowUp'){ idx = Math.max(idx - 1, 0); draw(tx.value.slice(start + 1, tx.selectionStart)); e.preventDefault(); }
+    else if (e.key === 'Enter' || e.key === 'Tab'){ e.preventDefault(); pick(idx); }
+    else if (e.key === 'Escape'){ e.stopPropagation(); close(); }
+  });
+  tx.addEventListener('blur', () => setTimeout(close, 120));
+}
+
+/* ---------- Prehľad ---------- */
+function renderOverview(main){
+  const all = Object.values(cards);
+  if (!all.length){ main.innerHTML = `<div class="emptyst"><h2>Prehľad sa naplní kartami</h2><p>Keď pridáš prvé karty, uvidíš tu stav hernej mapy, komplikácie a otvorené otázky.</p><div class="btns"><button class="btn primary" id="toS">Prejsť do Scenára</button></div></div>`; $('#toS').onclick = () => go('scenar'); return; }
+  const cnt = k => all.filter(c => c.stav === k).length;
+  const ledger = list => { const n = list.length || 1; return `<div class="ledger" role="img" aria-label="${STAVY.map(s => `${s.n} ${list.filter(c => c.stav === s.k).length}`).join(', ')}">${STAVY.map(s => { const x = list.filter(c => c.stav === s.k).length; return x ? `<i class="${s.k}" style="width:${x / n * 100}%" title="${s.n}: ${x}"></i>` : ''; }).join('')}</div>`; };
+  const v1 = all.filter(c => c.verzia === '1' && c.stav !== 'zahodene');
+  const v1done = v1.filter(c => RANK[c.stav] >= 2).length;
+  const roots = children(null);
+  const issues = complications();
+  const qs = all.filter(c => c.stav !== 'zahodene').flatMap(c => c.otazky.map(q => ({c, q})));
+  const recent = all.slice().sort((a,b) => (b.upravene||'').localeCompare(a.upravene||'')).slice(0, 10);
+  const nIssueCards = new Set(issues.filter(i => i.level !== 'info').map(i => i.card)).size;
+  main.innerHTML = `<div class="ov">
+    <div class="pane glass" style="grid-column:1/-1">
+      <p class="gate">${v1.length ? `${v1done} z ${v1.length}` : '0'} <small>${v1.length ? 'kariet verzie 1 je rozhodnutých alebo zmrazených' : 'kariet je zaradených do verzie 1. Zaraď ich v karte, aby bolo vidieť, koľko chýba do „Základ hotový“.'}</small></p>
+      <p class="hint" style="margin:0 0 14px">Spolu ${all.length} kariet, ${issues.filter(i => i.level !== 'info').length} komplikácií na ${nIssueCards} kartách, ${qs.length} otvorených otázok.</p>
+      ${ledger(all)}
+      <div class="legend">${STAVY.map(s => `<span><i class="dot ${s.k}"></i>${s.n} ${cnt(s.k)}</span>`).join('')}</div>
+    </div>
+    <div class="pane glass"><section><h3>Hlavné vetvy</h3>
+      ${roots.map(r => { const sub = [r, ...[...descendants(r.id)].map(id => cards[id])]; return `<div class="branch"><button data-open="${r.id}">${esc(r.nazov || r.id)}</button>${ledger(sub)}<span class="n">${sub.length}</span></div>`; }).join('')}
+    </section>
+    <section><h3>Komplikácie (${issues.length})</h3>
+      ${issues.slice(0, 40).map(x => `<div class="issue ${x.level}">${x.level === 'info' ? I.info : I.warn}<div><span class="chip" data-open="${x.card}">${esc(label(x.card))}</span> ${x.html}</div></div>`).join('') || '<p class="none">Žiadne. Mapa je zatiaľ bez rozporov.</p>'}
+    </section></div>
+    <div class="pane glass"><section><h3>Otvorené otázky (${qs.length})</h3>
+      <ul class="list">${qs.slice(0, 40).map(x => `<li><span class="chip" data-open="${x.c.id}">${esc(label(x.c.id))}</span><span>${inline(x.q)}</span></li>`).join('') || '<li class="none">Žiadne.</li>'}</ul></section>
+      <section><h3>Naposledy upravené</h3>
+      <ul class="list">${recent.map(c => `<li><span class="dot ${c.stav}"></span><span class="chip" data-open="${c.id}">${esc(c.nazov || c.id)}</span><span class="when">${esc(kedy(c.upravene))}</span></li>`).join('')}</ul></section></div>
+  </div>`;
+}
+
+/* ---------- Inbox ---------- */
+let rec = null;
+function renderInbox(main){
+  const list = Object.values(notes).sort((a,b) => (b.kedy||'').localeCompare(a.kedy||''));
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  main.innerHTML = `<div class="inbox">
+    <div class="capture glass">
+      <label for="nt" class="f" style="margin-top:0">Rýchly nápad</label>
+      <textarea id="nt" placeholder="Zapíš, čo ťa napadlo. Roztriediš to neskôr." rows="3">${esc(ui.draft || '')}</textarea>
+      <div class="row">
+        ${SR ? `<button class="btn mic" id="mic">${I.mic}<span>Diktovať</span></button>` : ''}
+        <span class="hint">${SR ? '' : 'Diktovať môžeš aj mikrofónom na klávesnici telefónu.'}</span>
+        <span class="spacer"></span><span class="hint">Ctrl Enter</span>
+        <button class="btn primary" id="ntAdd">Pridať do inboxu</button>
+      </div>
+      <div class="err" id="ntErr" hidden></div>
+    </div>
+    ${list.map(n => `<div class="note glass"><p>${esc(n.text)}</p><div class="row">
+      <button class="btn small" data-mk="${n.id}">Urobiť z toho kartu</button>
+      <button class="btn small" data-ap="${n.id}">Pridať ku karte…</button>
+      <button class="btn ghost small danger" data-rmn="${n.id}">Zahodiť</button>
+      <span class="when">${esc(kedy(n.kedy))}</span></div></div>`).join('') || `<p class="none" style="text-align:center;margin-top:20px">Inbox je prázdny. Všetky nápady sú roztriedené.</p>`}
+  </div>`;
+  const nt = $('#nt'), err = $('#ntErr');
+  nt.oninput = () => { ui.draft = nt.value; saveUi(); err.hidden = true; };
+  const add = () => { if (!addNote(nt.value)){ err.hidden = false; err.textContent = 'Najprv napíš nápad.'; nt.focus(); return; } ui.draft = ''; saveUi(); render(); setTimeout(() => $('#nt') && $('#nt').focus(), 20); };
+  $('#ntAdd').onclick = add;
+  nt.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) add(); };
+  const mic = $('#mic');
+  if (mic){
+    mic.onclick = () => {
+      if (rec){ rec.stop(); return; }
+      rec = new SR(); rec.lang = 'sk-SK'; rec.interimResults = true; rec.continuous = true;
+      const base = nt.value ? nt.value.replace(/\s*$/, ' ') : '';
+      let finalText = '';
+      rec.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; } nt.value = base + finalText + interim; ui.draft = nt.value; saveUi(); };
+      rec.onend = () => { rec = null; mic.classList.remove('on'); mic.querySelector('span').textContent = 'Diktovať'; };
+      rec.onerror = e => { err.hidden = false; err.textContent = e.error === 'not-allowed' ? 'Prehliadač nedovolil mikrofón. Povoľ ho v nastaveniach stránky.' : 'Diktovanie sa prerušilo.'; };
+      rec.start(); mic.classList.add('on'); mic.querySelector('span').textContent = 'Zastaviť';
+    };
+  }
+  main.querySelectorAll('[data-rmn]').forEach(b => b.onclick = () => { removeNote(b.dataset.rmn); render(); });
+  main.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
+    const n = notes[b.dataset.mk];
+    cardPicker('Kam patrí nová karta?', 'Vyber nadradenú kartu. Z nápadu vznikne podkarta so stavom Nápad.', null, parent => {
+      const lines = n.text.split('\n'); const first = lines[0].trim();
+      const nazov = first.length <= 70 ? first : first.slice(0, 67).replace(/\s+\S*$/, '') + '…';
+      const c = createCard(parent || null, nazov);
+      c.text = first.length <= 70 ? lines.slice(1).join('\n').trim() : n.text; saveCard(c);
+      removeNote(n.id); render();
+    }, true);
+  });
+  main.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => {
+    const n = notes[b.dataset.ap];
+    cardPicker('Pridať ku karte', 'Text nápadu sa pripojí na koniec podrobností vybranej karty.', null, id => {
+      const c = cards[id]; if (!c) return;
+      if (c.stav === 'zmrazene'){ toast('Karta je zmrazená. Najprv ju rozmraz.'); return; }
+      c.text = (c.text.trim() ? c.text.replace(/\s+$/,'') + '\n\n' : '') + n.text; saveCard(c); removeNote(n.id); toast('Pridané ku karte ' + (c.nazov || c.id)); render();
+    });
+  });
+}
+
+/* ---------- Nastavenia ---------- */
+function renderSettings(main){
+  main.innerHTML = `<div class="settings">
+    <div class="pane glass"><h2>Ukladanie na GitHub</h2>
+      <p class="hint">Obsah mapy sa ukladá do tvojho súkromného repozitára. Každá karta je jeden súbor, takže ho prečítajú aj Claude a Codex. Token zostáva len v tomto prehliadači.</p>
+      <div class="grid2">
+        <div><label class="f" for="sOwner">Vlastník (GitHub účet)</label><input type="text" id="sOwner" value="${esc(cfg.owner||'')}" placeholder="názov tvojho účtu" autocomplete="off"></div>
+        <div><label class="f" for="sRepo">Repozitár s obsahom</label><input type="text" id="sRepo" value="${esc(cfg.repo||'')}" placeholder="súkromný repozitár s obsahom" autocomplete="off"></div>
+        <div><label class="f" for="sBranch">Vetva</label><input type="text" id="sBranch" value="${esc(cfg.branch||'main')}" autocomplete="off"></div>
+        <div><label class="f" for="sDev">Názov tohto zariadenia</label><input type="text" id="sDev" value="${esc(cfg.device||'')}" placeholder="PC, iPad, mobil" autocomplete="off"></div>
+      </div>
+      <label class="f" for="sTok">Prístupový token</label>
+      <input type="password" id="sTok" value="${esc(cfg.token||'')}" placeholder="github_pat_…" autocomplete="off">
+      <p class="hint">Fine-grained token s prístupom len k repozitáru s obsahom a s právom Contents: Read and write.</p>
+      <div class="err" id="sErr" hidden></div>
+      <div class="acts" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn primary" id="sSave">Pripojiť a načítať</button>
+        ${gh.ok() ? `<button class="btn" id="sNow">Uložiť teraz</button><button class="btn ghost danger" id="sOff">Odpojiť toto zariadenie</button>` : ''}
+      </div>
+      ${gh.ok() ? `<p class="hint" style="margin-top:12px">Stav: ${esc(syncState.err || (D.lastSync ? 'naposledy uložené ' + kedy(D.lastSync) : 'zatiaľ neuložené'))}. <a href="https://github.com/${esc(cfg.owner)}/${esc(cfg.repo)}" target="_blank" rel="noopener">Otvoriť repozitár</a></p>` : ''}
+    </div>
+    <div class="pane glass"><h2>Názov hry</h2>
+      <p class="hint">Ukladá sa len do súkromného repozitára, preto ho cudzí návštevník aplikácie neuvidí. Zobrazí sa v hlavičke po pripojení.</p>
+      <div class="addrow"><input type="text" id="gName" value="${esc(gameName)}" placeholder="pracovný názov hry" autocomplete="off"><button class="btn" id="gSave">Uložiť názov</button></div>
+    </div>
+    <div class="pane glass"><h2>Záloha</h2>
+      <p class="hint">Celá mapa v jednom súbore. Hodí sa, kým GitHub nie je pripojený, alebo na prenos medzi prehliadačmi.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="bExp">Stiahnuť zálohu</button><label class="btn" for="bImp" style="cursor:pointer">Načítať zo zálohy</label><input type="file" id="bImp" accept=".json,application/json" hidden></div>
+    </div>
+  </div>`;
+  const err = $('#sErr');
+  $('#gSave').onclick = () => { const v = $('#gName').value.trim(); writeFile(GAME_FILE, JSON.stringify({nazov: v}, null, 2) + '\n'); rebuild(); render(); toast(v ? 'Názov hry uložený.' : 'Názov hry odstránený.'); };
+  $('#sSave').onclick = async () => {
+    const n = {owner:$('#sOwner').value.trim(), repo:$('#sRepo').value.trim(), branch:$('#sBranch').value.trim() || 'main', device:$('#sDev').value.trim(), token:$('#sTok').value.trim()};
+    if (!n.owner || !n.repo || !n.token){ err.hidden = false; err.textContent = 'Vyplň vlastníka, repozitár aj token.'; return; }
+    const changedRepo = n.owner !== cfg.owner || n.repo !== cfg.repo || n.branch !== (cfg.branch||'main');
+    cfg = n; saveCfg();
+    if (changedRepo){
+      // nový repozitár: všetko, čo je v tomto prehliadači, sa odošle ako nové
+      for (const p of Object.keys(D.files)){ D.files[p].base = null; if (!D.dirty.includes(p)) D.dirty.push(p); }
+      D.deleted = []; D.head = null; D.lastSync = null; D.conflicts = []; saveLocal();
+    }
+    const b = $('#sSave'); b.disabled = true; b.textContent = 'Pripájam…';
+    await sync(true);
+    rebuild(); render();
+    if (syncState.err){ const e2 = $('#sErr'); if (e2){ e2.hidden = false; e2.textContent = syncState.err; } }
+    else toast('Pripojené. Mapa sa ukladá na GitHub.');
+  };
+  const now = $('#sNow'); if (now) now.onclick = () => sync();
+  const off = $('#sOff'); if (off) off.onclick = () => confirmBox('Odpojiť toto zariadenie?', 'Token sa z tohto prehliadača vymaže. Karty ostanú na GitHube aj tu. Neodoslané zmeny sa odošlú až po opätovnom pripojení.', 'Odpojiť', () => { cfg = {owner:cfg.owner, repo:cfg.repo, branch:cfg.branch, device:cfg.device}; saveCfg(); render(); });
+  $('#bExp').onclick = () => {
+    const blob = new Blob([JSON.stringify({format:'herna-mapa', verzia:1, ulozene:nowIso(), subory:Object.fromEntries(Object.entries(D.files).map(([p, f]) => [p, f.text]))}, null, 1)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `herna-mapa-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('#bImp').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => {
+      let data; try { data = JSON.parse(t); } catch { toast('Súbor nie je záloha hernej mapy.'); return; }
+      if (data.format !== 'herna-mapa' || !data.subory){ toast('Súbor nie je záloha hernej mapy.'); return; }
+      confirmBox('Načítať zálohu?', `Záloha má ${Object.keys(data.subory).length} súborov. Karty s rovnakým ID sa prepíšu verziou zo zálohy, ostatné ostanú.`, 'Načítať', () => {
+        for (const [p, text] of Object.entries(data.subory)) if (tracked(p)) writeFile(p, text);
+        rebuild(); render(); toast('Záloha načítaná.');
+      });
+    });
+  };
+}
+
+/* ============ štart ============ */
+loadAll();
+render();
+sync();
+setInterval(() => { if (document.visibilityState === 'visible' && !D.dirty.length) sync(); }, 60000);
+</script>
+</body>
+</html>
