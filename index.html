@@ -377,6 +377,21 @@ label.chk input{width:auto}
 .dk-text{color:var(--s-rozh)} .dk-pdf{color:var(--bad-ink)}
 .flist li{justify-content:space-between}
 .flist button[aria-current]{background:var(--field);font-weight:600}
+.mdbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#printArea{display:none}
+@media print{
+  body.printing > *:not(#printArea){display:none!important}
+  body.printing #printArea{display:block;color:#000;background:#fff}
+  body.printing{background:#fff!important}
+  #printArea .docread{max-width:none;font-family:Georgia,serif;font-size:11pt;line-height:1.5;color:#000}
+  #printArea .dh{color:#000;border:none!important;page-break-after:avoid}
+  #printArea .dtable{border:1px solid #999;overflow:visible}
+  #printArea .dtable th{background:#eee;position:static}
+  #printArea .dtable th,#printArea .dtable td{border-bottom:1px solid #bbb;color:#000}
+  #printArea tr{page-break-inside:avoid}
+  #printArea a{color:#000;text-decoration:none}
+  @page{size:A4;margin:2cm}
+}
 .zlist{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;max-height:160px;overflow:auto}
 button.brand{border:none;background:none;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
 button.brand:hover span{color:var(--brass)}
@@ -2850,7 +2865,7 @@ function addDocDialog(){
   modal(`<h2>Pridať dokument</h2>
     <div class="seg" id="adM" style="margin-bottom:10px"><button data-m="novy" aria-pressed="true">Napísať nový</button><button data-m="subor" aria-pressed="false">Nahrať súbor</button></div>
     <label class="f" for="adF">Priečinok</label>${fSel}
-    <div id="adNovy"><label class="f" for="adN">Názov dokumentu</label><input type="text" id="adN" placeholder="napr. Vzor zákona o voľbách" autocomplete="off"></div>
+    <div id="adNovy"><label class="f" for="adN">Názov dokumentu</label><input type="text" id="adN" placeholder="napr. Vzor zákona o voľbách" autocomplete="off"><p class="hint">Píšeš priamo tu, s tlačidlami na nadpisy, odrážky a tabuľky. Hotový dokument si stiahneš ako Word alebo PDF.</p></div>
     <div id="adSubor" hidden><label class="f" for="adFile">Súbory</label><input type="file" id="adFile" multiple accept=".md,.txt,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.gif,.svg,.webp,.html">
       <p class="hint">Text (.md, .txt) uvidíš priamo tu, PDF a obrázky sa otvoria, ostatné súbory (napr. Word) si stiahneš. Najviac 20 MB na súbor. Agenti čítajú najlepšie text (.md).</p></div>
     <p class="hint">Dokument sa uloží do súkromného repozitára projektu (priečinok podklady/). Vidíš ho len ty a agenti, keď ich naň odkážeš.</p>
@@ -2891,6 +2906,117 @@ function addDocDialog(){
     };
     setTimeout(() => m.querySelector(folders.length ? '#adN' : '#adFN').focus(), 30);
   });
+}
+/* ---- panel formátovania v editore ---- */
+function mdInsert(ta, k){
+  const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, sel = v.slice(s, e);
+  const ls = v.lastIndexOf('\n', s - 1) + 1, le = v.indexOf('\n', e) === -1 ? v.length : v.indexOf('\n', e);
+  const lines = v.slice(ls, le).split('\n');
+  let out, a, b;
+  const pref = (p, strip) => lines.map((l, i) => (typeof p === 'function' ? p(i) : p) + l.replace(strip, '')).join('\n');
+  if (k === 'b' || k === 'i'){ const m = k === 'b' ? '**' : '*'; const t = sel || (k === 'b' ? 'tučný text' : 'kurzíva'); ta.setRangeText(m + t + m, s, e, 'end'); if (!sel){ ta.selectionStart = s + m.length; ta.selectionEnd = s + m.length + t.length; } ta.focus(); return; }
+  if (k === 'tab'){ const t = '\n| Stĺpec 1 | Stĺpec 2 |\n|---|---|\n| text | text |\n'; ta.setRangeText(t, e, e, 'end'); ta.focus(); return; }
+  if (k === 'h2') out = pref('## ', /^#{1,4}\s+/);
+  else if (k === 'h3') out = pref('### ', /^#{1,4}\s+/);
+  else if (k === 'ul') out = pref('- ', /^\s*([-*+]|\d+[.)])\s+/);
+  else if (k === 'ol') out = pref(i => `${i + 1}. `, /^\s*([-*+]|\d+[.)])\s+/);
+  ta.setRangeText(out, ls, le, 'select'); ta.focus();
+}
+/* ---- export dokumentu: Word (.docx) a PDF ---- */
+// jednoduchý rozbor Markdownu na bloky (rovnaké pravidlá ako pri zobrazení)
+function mdBlocks(src){
+  const lines = String(src || '').replace(/\r\n/g, '\n').split('\n'), out = []; let i = 0, para = [];
+  const flush = () => { if (para.length){ out.push({t:'p', text: para.join(' ')}); para = []; } };
+  const cells = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+  while (i < lines.length){
+    const ln = lines[i]; let m;
+    if ((m = ln.match(/^(#{1,4})\s+(.*)$/))){ flush(); out.push({t:'h', lvl: m[1].length, text: m[2].trim()}); i++; continue; }
+    if (!ln.trim()){ flush(); i++; continue; }
+    if (/^```/.test(ln)){ flush(); const b = []; i++; while (i < lines.length && !/^```/.test(lines[i])) b.push(lines[i++]); i++; out.push({t:'code', text: b.join('\n')}); continue; }
+    if (/^(---+|\*\*\*+)\s*$/.test(ln)){ flush(); out.push({t:'hr'}); i++; continue; }
+    if (/^\s*\|/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])){ flush(); const rows = [cells(ln)]; i += 2; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++])); out.push({t:'table', rows}); continue; }
+    if (/^>\s?/.test(ln)){ flush(); const b = []; while (i < lines.length && /^>\s?/.test(lines[i])) b.push(lines[i++].replace(/^>\s?/, '')); out.push({t:'quote', text: b.join(' ')}); continue; }
+    if ((m = ln.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))){ flush(); out.push({t:'li', lvl: Math.floor(m[1].replace(/\t/g, '  ').length / 2), ord: /\d/.test(m[2]) ? m[2].replace(/[.)]/, '') : '', text: m[3]}); i++; continue; }
+    para.push(ln.trim()); i++;
+  }
+  flush(); return out;
+}
+const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// text s **tučným**, *kurzívou*, `kódom`, odkazmi → runs pre Word
+function wRuns(s, base){
+  s = String(s).replace(/\[\[([A-Z]+-\d+)\]\]/g, (mm, id) => exists(id) ? label(id) : id).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1');
+  const parts = s.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/).filter(Boolean);
+  return parts.map(p => {
+    let b = base && base.b, it = base && base.i, code = false, t = p;
+    if (/^\*\*.+\*\*$/.test(p)){ b = true; t = p.slice(2, -2); } else if (/^\*.+\*$/.test(p)){ it = true; t = p.slice(1, -1); } else if (/^`.+`$/.test(p)){ code = true; t = p.slice(1, -1); }
+    return `<w:r><w:rPr>${b ? '<w:b/>' : ''}${it ? '<w:i/>' : ''}${code ? '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>' : ''}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  }).join('');
+}
+function docxXml(src){
+  const bl = mdBlocks(src), body = [], cnt = {};
+  for (const b of bl){
+    if (b.t === 'h') body.push(`<w:p><w:pPr><w:pStyle w:val="Heading${b.lvl}"/></w:pPr>${wRuns(b.text)}</w:p>`);
+    else if (b.t === 'p') body.push(`<w:p>${wRuns(b.text)}</w:p>`);
+    else if (b.t === 'quote') body.push(`<w:p><w:pPr><w:ind w:left="567"/></w:pPr>${wRuns(b.text, {i:true})}</w:p>`);
+    else if (b.t === 'code') body.push(...b.text.split('\n').map(l => `<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">${xe(l)}</w:t></w:r></w:p>`));
+    else if (b.t === 'hr') body.push('<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="999999"/></w:pBdr></w:pPr></w:p>');
+    else if (b.t === 'li'){
+      const left = 425 + b.lvl * 425, mark = b.ord ? `${b.ord}.` : (b.lvl ? '–' : '•');
+      body.push(`<w:p><w:pPr><w:spacing w:after="60"/><w:ind w:left="${left}" w:hanging="283"/></w:pPr><w:r><w:t xml:space="preserve">${xe(mark)}\t</w:t></w:r>${wRuns(b.text)}</w:p>`);
+    } else if (b.t === 'table'){
+      const n = Math.max(...b.rows.map(r => r.length)), w = Math.floor(9638 / n);
+      const bd = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(x => `<w:${x} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('') + '</w:tblBorders>';
+      body.push(`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${bd}<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${('<w:gridCol w:w="' + w + '"/>').repeat(n)}</w:tblGrid>${b.rows.map((r, ri) => `<w:tr>${ri === 0 ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${Array.from({length: n}, (_, ci) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${ri === 0 ? '<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>' : ''}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${wRuns(r[ci] || '', ri === 0 ? {b:true} : null)}</w:p></w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`);
+    }
+  }
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const hs = (id, name, sz, before) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${before}" w:after="120"/><w:outlineLvl w:val="${+id.slice(-1) - 1}"/></w:pPr><w:rPr><w:b/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="sk-SK"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs('Heading1', 'heading 1', 32, 240)}${hs('Heading2', 'heading 2', 28, 240)}${hs('Heading3', 'heading 3', 24, 200)}${hs('Heading4', 'heading 4', 22, 160)}</w:styles>`;
+  return {doc, styles};
+}
+// zip bez kompresie (stačí pre Word)
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files){
+  const enc = new TextEncoder(), chunks = [], central = []; let off = 0;
+  for (const [name, data] of files){
+    const nb = enc.encode(name), db = typeof data === 'string' ? enc.encode(data) : data, crc = crc32(db);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(h.buffer), nb, db);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, db.length, true); c.setUint32(24, db.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nb);
+    off += 30 + nb.length + db.length;
+  }
+  const csize = central.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...chunks, ...central, new Uint8Array(e.buffer)], {type: MIME.docx});
+}
+function makeDocx(src){
+  const {doc, styles} = docxXml(src);
+  return zipStore([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['word/document.xml', doc], ['word/styles.xml', styles],
+  ]);
+}
+const fileBase = d => d.path.split('/').pop().replace(/\.[^./]+$/, '');
+function downloadBlob(blob, name){ const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+let printBusy = false;
+function printDoc(src, title){
+  if (printBusy) return; printBusy = true; setTimeout(() => { printBusy = false; }, 2000);
+  let pa = document.getElementById('printArea'); if (!pa){ pa = document.createElement('div'); pa.id = 'printArea'; document.body.appendChild(pa); }
+  pa.innerHTML = `<div class="bodyread docread">${mdDoc(src, '').html}</div>`;
+  pa.querySelectorAll('.dnote').forEach(x => x.remove());
+  const old = document.title; document.title = title;
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); document.title = old; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => { window.print(); setTimeout(done, 1500); }, 50);
 }
 function renderLibrary(tp, card, ctx, main){
   const docs = libDocs(), folders = [...new Set(docs.map(d => d.folder))].sort((a, b) => a.localeCompare(b, 'sk'));
@@ -2936,12 +3062,16 @@ function renderPodklady(main){
   // spoločný pravý panel
   const ctxHead = `<section><h3>Dokument</h3><p style="margin:0 0 4px">${esc(docName(d))}</p><p class="hint" style="margin:0 0 8px">${esc(folderName(d.folder))} · ${sizeTxt(d.size || 0)}</p>
       <div class="pacts" style="margin:6px 0">${d.pdf ? `<button class="btn" id="pdfBtn">${I.book}Otvoriť PDF</button><a id="pdfLink" class="btn primary" hidden target="_blank" rel="noopener">Otvoriť PDF</a>` : ''}${d.kind === 'text' && !ui.podEdit ? `<button class="btn ghost" id="edBtn">Upraviť text</button>` : ''}<button class="btn ghost danger" id="delDoc">Zmazať</button></div>
+      ${d.kind === 'text' ? `<div class="pacts" style="margin:6px 0"><button class="btn" id="dlDocx">Stiahnuť ako Word</button><button class="btn" id="dlPdf">Stiahnuť ako PDF</button></div>` : ''}
       <p class="hint">Vidíš ho len ty: číta sa zo súkromného repozitára cez tvoj token.</p></section>
     <section><h3>Poznámka k celému dokumentu</h3>${docNote ? noteHtml(docNote) : ''}<button class="nbtn" id="docNote">${docNote ? 'Upraviť poznámku' : '+ Moja poznámka'}</button></section>`;
   const bindCtxHead = heads => {
     $('#docNote', ctx).onclick = () => noteDialog(d.path, '_dok', 'Celý dokument: ' + docName(d));
     const pb2 = $('#pdfBtn', ctx);
     if (pb2) pb2.onclick = async () => { pb2.disabled = true; pb2.textContent = 'Načítavam PDF…'; try { const url = await openFile(d.pdf); const a = $('#pdfLink', ctx); a.href = url; a.hidden = false; pb2.hidden = true; const w = window.open(url, '_blank'); if (!w) toast('PDF je pripravené, klikni „Otvoriť PDF“.'); } catch { pb2.disabled = false; pb2.textContent = 'Otvoriť PDF'; toast('PDF sa nepodarilo načítať.'); } };
+    const curText = () => { const ta = $('#docText', card); return ta ? ta.value : (docMem[d.path] && docMem[d.path].text) || ''; };
+    const dw = $('#dlDocx', ctx); if (dw) dw.onclick = () => { if (!curText()) return toast('Dokument sa ešte načítava.'); downloadBlob(makeDocx(curText()), fileBase(d) + '.docx'); toast('Word sa sťahuje.'); };
+    const dp = $('#dlPdf', ctx); if (dp) dp.onclick = () => { if (!curText()) return toast('Dokument sa ešte načítava.'); printDoc(curText(), fileBase(d)); };
     const eb = $('#edBtn', ctx); if (eb) eb.onclick = () => { ui.podEdit = true; ui.podMob = 'detail'; saveUi(); render(); };
     $('#delDoc', ctx).onclick = () => confirmBox('Zmazať dokument?', `„${docName(d)}“ sa zmaže z repozitára${Object.keys(d.files).length > 1 ? ' (aj súvisiace súbory: ' + Object.keys(d.files).join(', ') + ')' : ''}. V histórii na GitHube ostane. Tvoje poznámky k nemu sa zmažú tiež.`, 'Zmazať', async () => {
       try { await ghCommitDirect(Object.values(d.files).map(f => ({path: f.path, del: true})), `Podklady: zmazaný ${docName(d)}`); }
@@ -2975,9 +3105,11 @@ function renderPodklady(main){
   if (cached && ui.podEdit){
     card.innerHTML = `<button class="btn ghost small backbtn" id="podback">${I.back}Späť na obsah</button><h2 class="ptitle">Úprava: ${esc(docName(d))}</h2>
       <p class="hint">Píš v jednoduchom formáte: nadpis kapitoly začni <b>##</b>, podkapitoly <b>###</b>, odrážky pomlčkou, tučné **takto**. Kapitoly sa ukážu v obsahu vľavo a môžeš si k nim písať poznámky.</p>
+      <div class="mdbar" role="toolbar" aria-label="Formátovanie">${[['h2', 'Kapitola'], ['h3', 'Podkapitola'], ['b', 'Tučné'], ['i', 'Kurzíva'], ['ul', '• Odrážky'], ['ol', '1. Číslovanie'], ['tab', 'Tabuľka']].map(([k, t]) => `<button class="btn ghost small" data-md="${k}">${t}</button>`).join('')}</div>
       <textarea id="docText" class="bodyedit" style="min-height:60vh">${esc(docMem[d.path].text)}</textarea>
       <div class="acts" style="margin-top:10px"><button class="btn ghost" id="edCancel">Zrušiť</button><button class="btn primary" id="edSave">Uložiť</button></div>`;
     $('#edCancel', card).onclick = () => { ui.podEdit = false; saveUi(); render(); };
+    card.querySelectorAll('[data-md]').forEach(b => b.onclick = () => mdInsert($('#docText', card), b.dataset.md));
     $('#edSave', card).onclick = async () => {
       const text = $('#docText', card).value, b = $('#edSave', card); b.disabled = true; b.textContent = 'Ukladám…';
       try { await ghCommitDirect([{path: d.path, text}], `Podklady: upravený ${docName(d)}`); await afterLibCommit({[d.path]: text}); ui.podEdit = false; saveUi(); render(); toast('Dokument je uložený.'); }
