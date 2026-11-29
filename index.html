@@ -368,7 +368,29 @@ label.chk input{width:auto}
 .nlist li{display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}
 .wrapseg{flex-wrap:wrap;width:100%}
 .wrapseg button{flex:1 1 auto}
+.dlist{display:flex;flex-direction:column;gap:6px}
+.ditem{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--glass-line);background:var(--field);color:var(--ink);cursor:pointer}
+.ditem:hover{border-color:var(--brass)}
+.ditem .dn{flex:1;font-weight:500}
+.ditem .hint{white-space:nowrap}
+.dk{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;border:1px solid var(--glass-line);color:var(--ink-2);flex:none;text-transform:uppercase;letter-spacing:.03em}
+.dk-text{color:var(--s-rozh)} .dk-pdf{color:var(--bad-ink)}
+.flist li{justify-content:space-between}
+.flist button[aria-current]{background:var(--field);font-weight:600}
 .zlist{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;max-height:160px;overflow:auto}
+button.brand{border:none;background:none;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
+button.brand:hover span{color:var(--brass)}
+.chkrow{display:flex;flex-wrap:wrap;gap:4px 18px}
+.chkrow label.chk{margin-top:4px}
+.plist{list-style:none;margin:6px 0 0;padding:0}
+.plist li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--glass-line);flex-wrap:wrap}
+.plist li:first-child{border-top:none}
+.plist .pnm{flex:1;min-width:160px}
+.plist .pnm b{display:block;font-weight:600}
+.pick{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.pick button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--glass-line);background:var(--field);color:var(--ink)}
+.pick button[aria-current]{border-color:var(--brass)}
+.pick button span.hint{margin-left:auto}
 .mobnav{display:none}
 .backbtn{display:none}
 
@@ -453,14 +475,28 @@ const VZTAHY = {
   v_rozpore_s: {n:'je v rozpore s', r:'je v rozpore s'},
   suvisi_s:    {n:'súvisí s',       r:'súvisí s'},
 };
-const LS_KEY = 'hernaMapa.data.v1', LS_CFG = 'hernaMapa.cfg.v1', LS_UI = 'hernaMapa.ui.v1';
+const LS_KEY = 'hernaMapa.data.v1', LS_CFG = 'hernaMapa.cfg.v1', LS_UI = 'hernaMapa.ui.v1', LS_PROJ = 'hernaMapa.projekty.v1', LS_DOCS = 'hernaMapa.docs.v1';
+// viac projektov: každý projekt má vlastný repozitár a vlastné kľúče v úložisku prehliadača (kľúč:ID projektu)
+let PJ = {aktivny:null, projekty:[], device:''};
+const pKey = (base, id = PJ.aktivny) => `${base}:${id}`;
+const activeP = () => PJ.projekty.find(x => x.id === PJ.aktivny) || PJ.projekty[0];
+const savePJ = () => { try { localStorage.setItem(LS_PROJ, JSON.stringify(PJ)); } catch {} };
 const PFX = 'SCN-';
 const VO_HRE = {rozpracovane:'Vo vývoji', na_overenie:'Na overenie', hotove:'Hotové'};
 const GAME_FILE = 'hra.json'; // názov hry je len v súkromnom repozitári, nie v kóde aplikácie
 // plán vývoja: plan.json píše agent, rozhodnutia.json autor (táto aplikácia), vyvoj.json agenti hry; index scenára generuje aplikácia
 const PLAN_FILE = 'plan/plan.json', PLAN_ROZ = 'plan/rozhodnutia.json', PLAN_VYV = 'plan/vyvoj.json', INDEX_FILE = 'index/SCENAR.md';
 const PLAN_FILES = [PLAN_FILE, PLAN_ROZ, PLAN_VYV, INDEX_FILE];
-let gameName = '';
+let gameName = '', projDruh = 'hra', projSkryte = [];
+// slovník: hra alebo aplikácia
+let W = {};
+const WORDS = {
+  hra:       {hra:'hra', hry:'hry', hru:'hru', hre:'hre', vHre:'v hre', nieVHre:'nie v hre', Nazov:'Názov hry', nazov:'názov hry', svet:'Svet', svetT:'Postav svet hry', zaciatok:'Tu začne tvoja hra', druhN:'Hra'},
+  aplikacia: {hra:'aplikácia', hry:'aplikácie', hru:'aplikáciu', hre:'aplikácii', vHre:'v aplikácii', nieVHre:'nie v aplikácii', Nazov:'Názov aplikácie', nazov:'názov aplikácie', svet:'Údaje', svetT:'Navrhni údaje aplikácie', zaciatok:'Tu začne tvoja aplikácia', druhN:'Aplikácia'},
+};
+W = WORDS.hra;
+const VIEWS_OPT = {svet:'Svet / Údaje', pravidla:'Pravidlá', plan:'Plán vývoja', podklady:'Podklady'};
+const hiddenV = v => projSkryte.includes(v);
 
 /* ============ pomocné ============ */
 const $ = (s, el=document) => el.querySelector(s);
@@ -549,12 +585,50 @@ let cards = {}, notes = {};
 let cfg = {};
 let ui = { view:'scenar', sel:null, closed:[], editText:false, theme:null };
 
-function loadAll(){
-  try { D = Object.assign(D, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch {}
-  try { cfg = JSON.parse(localStorage.getItem(LS_CFG) || '{}'); } catch {}
-  try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(LS_UI) || '{}')); } catch {}
+function loadProjects(){
+  try { PJ = Object.assign(PJ, JSON.parse(localStorage.getItem(LS_PROJ) || '{}')); } catch {}
+  if (!Array.isArray(PJ.projekty)) PJ.projekty = [];
+  if (!PJ.projekty.length){
+    // prvé spustenie alebo staršia verzia s jednou mapou: presun do projektu p1
+    let old = {}; try { old = JSON.parse(localStorage.getItem(LS_CFG) || '{}') || {}; } catch {}
+    const id = 'p1';
+    PJ.projekty = [{id, owner: old.owner || '', repo: old.repo || '', branch: old.branch || 'main', token: old.token || '', nazov: ''}];
+    PJ.aktivny = id; PJ.device = old.device || '';
+    for (const base of [LS_KEY, LS_UI, LS_DOCS]){ const v = localStorage.getItem(base); if (v !== null){ try { localStorage.setItem(pKey(base, id), v); localStorage.removeItem(base); } catch {} } }
+    try { localStorage.removeItem(LS_CFG); } catch {}
+    savePJ();
+  }
+  if (!PJ.projekty.some(x => x.id === PJ.aktivny)) PJ.aktivny = PJ.projekty[0].id;
+}
+function loadActive(){
+  const p = activeP();
+  cfg = {owner: p.owner || '', repo: p.repo || '', branch: p.branch || 'main', token: p.token || '', device: PJ.device || ''};
+  D = { files:{}, dirty:[], deleted:[], head:null, lastSync:null, conflicts:[] };
+  try { D = Object.assign(D, JSON.parse(localStorage.getItem(pKey(LS_KEY)) || '{}')); } catch {}
+  const theme = ui.theme;
+  ui = { view:'scenar', sel:null, closed:[], editText:false, theme };
+  try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(pKey(LS_UI)) || '{}')); } catch {}
+  if (theme) ui.theme = theme;
+  try { docMem = JSON.parse(localStorage.getItem(pKey(LS_DOCS)) || '{}') || {}; } catch { docMem = {}; }
+  syncState.err = null;
   rebuild();
   if (Object.keys(cards).length) refreshIndex();
+}
+function loadAll(){ loadProjects(); loadActive(); }
+async function switchProject(id){
+  if (id === PJ.aktivny || !PJ.projekty.some(x => x.id === id)) return;
+  if (gh.ok() && (D.dirty.length || D.deleted.length)) await sync(true);
+  while (syncState.busy) await new Promise(r => setTimeout(r, 100));
+  saveLocal(); saveUi();
+  PJ.aktivny = id; savePJ();
+  loadActive(); render(); window.scrollTo(0, 0);
+  if (gh.ok()) await sync();
+}
+function writeProj(patch){
+  let o = {}; try { o = JSON.parse(D.files[GAME_FILE] ? D.files[GAME_FILE].text : '{}') || {}; } catch {}
+  o = Object.assign(o, patch);
+  if (!o.skryte || !o.skryte.length) delete o.skryte;
+  writeFile(GAME_FILE, JSON.stringify(o, null, 2) + '\n'); rebuild();
 }
 function rebuild(){
   cards = {}; notes = {}; types = {}; recs = {}; vpl = {}; pst = {}; druhy = {};
@@ -567,14 +641,17 @@ function rebuild(){
   }
   gameName = ''; etapy = [];
   if (D.files['etapy.json']) { try { const e = JSON.parse(D.files['etapy.json'].text).etapy; if (Array.isArray(e)) etapy = e.filter(x => x && x.id); } catch {} }
-  if (D.files[GAME_FILE]) { try { gameName = String(JSON.parse(D.files[GAME_FILE].text).nazov || '').trim(); } catch {} }
+  projDruh = 'hra'; projSkryte = [];
+  if (D.files[GAME_FILE]) { try { const o = JSON.parse(D.files[GAME_FILE].text) || {}; gameName = String(o.nazov || '').trim(); if (o.druh === 'aplikacia') projDruh = 'aplikacia'; if (Array.isArray(o.skryte)) projSkryte = o.skryte.filter(v => VIEWS_OPT[v]); } catch {} }
+  W = WORDS[projDruh];
+  { const ap = PJ.projekty.length ? activeP() : null; if (ap && (ap.nazov !== gameName || ap.druh !== projDruh)){ ap.nazov = gameName; ap.druh = projDruh; savePJ(); } }
   loadPlan(); loadNotes();
   document.title = gameName ? `Herná mapa · ${gameName}` : 'Herná mapa';
   if (ui.sel && !cards[ui.sel]) ui.sel = null;
 }
-const saveLocal = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(D)); } catch(e){ toast('Prehliadaču došlo miesto na ukladanie. Pripoj GitHub v Nastaveniach.'); } };
-const saveUi = () => localStorage.setItem(LS_UI, JSON.stringify(ui));
-const saveCfg = () => localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+const saveLocal = () => { try { localStorage.setItem(pKey(LS_KEY), JSON.stringify(D)); } catch(e){ toast('Prehliadaču došlo miesto na ukladanie. Pripoj GitHub v Nastaveniach.'); } };
+const saveUi = () => { try { localStorage.setItem(pKey(LS_UI), JSON.stringify(ui)); } catch {} };
+const saveCfg = () => { const p = activeP(); Object.assign(p, {owner: cfg.owner || '', repo: cfg.repo || '', branch: cfg.branch || 'main', token: cfg.token || ''}); if (cfg.device !== undefined) PJ.device = cfg.device || ''; savePJ(); };
 
 function writeFile(path, text){
   const f = D.files[path];
@@ -1012,9 +1089,9 @@ function render(){
   const vb = (v, icon, t, extra='') => `<button class="vbtn" data-view="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${icon}${t}${extra}</button>`;
   $('#app').innerHTML = `
   <header class="top glass">
-    <div class="brand"><b>Herná mapa</b><span>${esc(gameName || 'scenár a pravidlá')}</span></div>
+    <button class="brand" id="projBtn" title="Prepnúť projekt"><b>Herná mapa</b><span>${esc(gameName || (PJ.projekty.length > 1 ? (activeP().repo || 'projekt') : 'scenár a pravidlá'))}${PJ.projekty.length > 1 ? ' ▾' : ''}</span></button>
     <nav class="views" aria-label="Časti">
-      ${vb('prehlad', I.over, 'Prehľad')}${vb('scenar', I.tree, 'Scenár')}${vb('svet', I.world, 'Svet')}${vb('pravidla', I.rules, 'Pravidlá')}${vb('plan', I.plan, 'Plán vývoja', planBadge())}${vb('podklady', I.book, 'Podklady')}${vb('inbox', I.inbox, 'Inbox', nInbox ? ` <span class="count">${nInbox}</span>` : '')}
+      ${vb('prehlad', I.over, 'Prehľad')}${vb('scenar', I.tree, 'Scenár')}${hiddenV('svet') ? '' : vb('svet', I.world, W.svet)}${hiddenV('pravidla') ? '' : vb('pravidla', I.rules, 'Pravidlá')}${hiddenV('plan') ? '' : vb('plan', I.plan, 'Plán vývoja', planBadge())}${hiddenV('podklady') ? '' : vb('podklady', I.book, 'Podklady')}${vb('inbox', I.inbox, 'Inbox', nInbox ? ` <span class="count">${nInbox}</span>` : '')}
     </nav>
     <span class="spacer"></span>
     <button class="searchbtn" id="openSearch">${I.search}<span>Hľadať</span><kbd>Ctrl K</kbd></button>
@@ -1026,18 +1103,20 @@ function render(){
   <nav class="mobnav glass" aria-label="Časti">
     <button data-view="prehlad" ${ui.view === 'prehlad' ? 'aria-current="page"' : ''}>${I.over}Prehľad</button>
     <button data-view="scenar" ${ui.view === 'scenar' ? 'aria-current="page"' : ''}>${I.tree}Scenár</button>
-    <button data-view="svet" ${ui.view === 'svet' ? 'aria-current="page"' : ''}>${I.world}Svet</button>
-    <button data-view="pravidla" ${ui.view === 'pravidla' ? 'aria-current="page"' : ''}>${I.rules}Pravidlá</button>
-    <button data-view="plan" ${ui.view === 'plan' ? 'aria-current="page"' : ''}>${I.plan}Plán</button>
-    <button data-view="podklady" ${ui.view === 'podklady' ? 'aria-current="page"' : ''}>${I.book}Podklady</button>
+    ${hiddenV('svet') ? '' : `<button data-view="svet" ${ui.view === 'svet' ? 'aria-current="page"' : ''}>${I.world}${W.svet}</button>`}
+    ${hiddenV('pravidla') ? '' : `<button data-view="pravidla" ${ui.view === 'pravidla' ? 'aria-current="page"' : ''}>${I.rules}Pravidlá</button>`}
+    ${hiddenV('plan') ? '' : `<button data-view="plan" ${ui.view === 'plan' ? 'aria-current="page"' : ''}>${I.plan}Plán</button>`}
+    ${hiddenV('podklady') ? '' : `<button data-view="podklady" ${ui.view === 'podklady' ? 'aria-current="page"' : ''}>${I.book}Podklady</button>`}
     <button data-view="inbox" ${ui.view === 'inbox' ? 'aria-current="page"' : ''}>${I.inbox}Inbox${nInbox ? ` (${nInbox})` : ''}</button>
     <button id="mSearch">${I.search}Hľadať</button>
   </nav>`;
   $('#app').querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
   $('#openSearch').onclick = openSearch; $('#mSearch').onclick = openSearch;
+  $('#projBtn').onclick = projectPicker;
   $('#theme').onclick = () => { ui.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveUi(); render(); };
   $('#sync').onclick = () => { if (D.conflicts.length) showConflicts(); else if (!gh.ok()) go('nastavenia'); else sync(); };
   renderSync();
+  if (hiddenV(ui.view)) ui.view = 'scenar';
   const main = $('#main');
   if (ui.view === 'prehlad') renderOverview(main);
   else if (ui.view === 'inbox') renderInbox(main);
@@ -1052,11 +1131,17 @@ function render(){
 /* ---------- Scenár ---------- */
 function renderScenar(main){
   if (!Object.keys(cards).length){
-    main.innerHTML = `<div class="emptyst"><h2>Tu začne tvoja hra</h2><p>Herná mapa je zatiaľ prázdna. Vytvor prvú kartu a pod ňu podkarty. Postupne z nich poskladáš scenár, pravidlá a štruktúru hry.</p>
+    main.innerHTML = `<div class="emptyst"><h2>${W.zaciatok}</h2><p>Herná mapa je zatiaľ prázdna. Vytvor prvú kartu a pod ňu podkarty. Postupne z nich poskladáš scenár, pravidlá a štruktúru ${W.hry}.</p>
       <div class="btns"><button class="btn primary" id="first">${I.plus}Vytvoriť prvú kartu</button><button class="btn ghost" id="skeleton">Pridať navrhnutú osnovu (5 hlavných vetiev)</button></div></div>`;
     $('#first').onclick = () => createCard(null);
     $('#skeleton').onclick = () => {
-      const base = [
+      const base = projDruh === 'aplikacia' ? [
+        ['Cieľ a mantinely','Aplikácia v jednej vete, pre koho je, aký problém rieši a čo nie je.'],
+        ['Používatelia a úlohy','Kto ju používa a čo v nej potrebuje urobiť.'],
+        ['Obrazovky a toky','Hlavné obrazovky a ako sa medzi nimi prechádza.'],
+        ['Údaje a pravidlá','Čo si aplikácia pamätá a podľa čoho sa rozhoduje.'],
+        ['Rozsah','Čo patrí do prvej verzie a čo príde neskôr.'],
+      ] : [
         ['Jadro a mantinely','Hra v jednej vete, čo hráč prežíva, piliere a čo hra nie je.'],
         ['Herná slučka','Čo hráč robí za minútu, za deň a za volebné obdobie.'],
         ['Príbeh a kariéra','Začiatok, kariérna dráha, udalosti a koniec hry.'],
@@ -1120,11 +1205,11 @@ function renderCard(el, c){
     <div class="meta">
       <div class="seg" role="group" aria-label="Stav">${STAVY.map(s => `<button data-stav="${s.k}" aria-pressed="${c.stav === s.k}" ${frozen && s.k !== 'zmrazene' ? 'disabled' : ''}><span class="dot ${s.k}"></span>${s.n}</button>`).join('')}</div>
       <label class="metasel">Etapa <select id="cEt" ${dis}><option value="">${(() => { const a = ancestors(c.id).reverse().find(x => x.etapa && etapaById(x.etapa)); return a ? 'zdedená: ' + esc(etapaById(a.etapa).nazov) : (etapy.length ? 'bez etapy' : 'zatiaľ nie sú etapy'); })()}</option>${etapy.map(e => `<option value="${e.id}" ${c.etapa === e.id ? 'selected' : ''}>${esc(e.nazov)}</option>`).join('')}</select></label>
-      <div class="seg" role="group" aria-label="Vývoj v hre" title="Či je to už v hre naprogramované. Nastavujú to hlavne agenti, Hotové potvrdzuješ ty po vyskúšaní.">${Object.entries(VO_HRE).map(([k, n]) => `<button data-vh="${k}" aria-pressed="${c.vo_hre === k}">${n}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Vývoj ${W.vHre}" title="Či je to už ${W.vHre} naprogramované. Nastavujú to hlavne agenti, Hotové potvrdzuješ ty po vyskúšaní.">${Object.entries(VO_HRE).map(([k, n]) => `<button data-vh="${k}" aria-pressed="${c.vo_hre === k}">${n}</button>`).join('')}</div>
       ${pbadge(c)}
     </div>
     <label class="f" for="cSum">Krátke zhrnutie</label>
-    <textarea id="cSum" class="summary" rows="2" placeholder="Jednou až tromi vetami: čo to je a prečo to v hre je." ${dis}>${esc(c.zhrnutie)}</textarea>
+    <textarea id="cSum" class="summary" rows="2" placeholder="Jednou až tromi vetami: čo to je a prečo to ${W.vHre} je." ${dis}>${esc(c.zhrnutie)}</textarea>
     <div class="tabsmall"><span class="lbl">Podrobnosti</span>${frozen ? '' : `<div class="seg"><button data-mode="edit" aria-pressed="${ui.editText}">Písať</button><button data-mode="read" aria-pressed="${!ui.editText}">Čítať</button></div>`}</div>
     <div class="textwrap">${ui.editText && !frozen
       ? `<textarea id="cText" class="bodyedit" placeholder="Opíš, ako to má vyzerať a fungovať. Napíš @ a názov inej karty, vloží sa odkaz. Nadpis začni #, odrážku pomlčkou.">${esc(c.text)}</textarea>`
@@ -1341,8 +1426,9 @@ function renderInbox(main){
 /* ---------- Nastavenia ---------- */
 function renderSettings(main){
   main.innerHTML = `<div class="settings">
-    <div class="pane glass"><h2>Ukladanie na GitHub</h2>
-      <p class="hint">Obsah mapy sa ukladá do tvojho súkromného repozitára. Každá karta je jeden súbor, takže ho prečítajú aj Claude a Codex. Token zostáva len v tomto prehliadači.</p>
+    <div class="pane glass" id="projPanel"></div>
+    <div class="pane glass"><h2>Pripojenie tohto projektu na GitHub</h2>
+      <p class="hint">Obsah projektu sa ukladá do jeho súkromného repozitára. Každá karta je jeden súbor, takže ho prečítajú aj Claude a Codex. Token zostáva len v tomto prehliadači.</p>
       <div class="grid2">
         <div><label class="f" for="sOwner">Vlastník (GitHub účet)</label><input type="text" id="sOwner" value="${esc(cfg.owner||'')}" placeholder="napr. jannovak" autocomplete="off"></div>
         <div><label class="f" for="sRepo">Repozitár s obsahom</label><input type="text" id="sRepo" value="${esc(cfg.repo||'')}" placeholder="napr. moja-hra-obsah" autocomplete="off"><p class="hint" style="margin:4px 0 0">Presný názov repozitára tak, ako je na GitHube.</p></div>
@@ -1359,9 +1445,15 @@ function renderSettings(main){
       </div>
       ${gh.ok() ? `<p class="hint" style="margin-top:12px">Stav: ${esc(syncState.err || (D.lastSync ? 'naposledy uložené ' + kedy(D.lastSync) : 'zatiaľ neuložené'))}. <a href="https://github.com/${esc(cfg.owner)}/${esc(cfg.repo)}" target="_blank" rel="noopener">Otvoriť repozitár</a></p>` : ''}
     </div>
-    <div class="pane glass"><h2>Názov hry</h2>
-      <p class="hint">Ukladá sa len do súkromného repozitára, preto ho cudzí návštevník aplikácie neuvidí. Zobrazí sa v hlavičke po pripojení.</p>
-      <div class="addrow"><input type="text" id="gName" value="${esc(gameName)}" placeholder="pracovný názov hry" autocomplete="off"><button class="btn" id="gSave">Uložiť názov</button></div>
+    <div class="pane glass"><h2>Tento projekt</h2>
+      <p class="hint">Názov a nastavenia sa ukladajú len do súkromného repozitára projektu, preto ich cudzí návštevník aplikácie neuvidí.</p>
+      <label class="f" for="gName">${W.Nazov}</label>
+      <div class="addrow"><input type="text" id="gName" value="${esc(gameName)}" placeholder="pracovný ${W.nazov}" autocomplete="off"><button class="btn" id="gSave">Uložiť názov</button></div>
+      <label class="f">Druh projektu</label>
+      <div class="seg" id="gDruh">${Object.keys(WORDS).map(k => `<button data-d="${k}" aria-pressed="${projDruh === k}">${WORDS[k].druhN}</button>`).join('')}</div>
+      <p class="hint" style="margin-top:6px">Pri aplikácii sa zmenia pomenovania (napríklad „v aplikácii“ namiesto „v hre“) a navrhovaná osnova scenára.</p>
+      <label class="f">Zobrazené časti</label>
+      <div class="chkrow">${Object.entries(VIEWS_OPT).map(([v, t]) => `<label class="chk"><input type="checkbox" data-vw="${v}" ${hiddenV(v) ? '' : 'checked'}> ${t}</label>`).join('')}</div>
     </div>
     <div class="pane glass"><h2>Záloha</h2>
       <p class="hint">Celá mapa v jednom súbore. Hodí sa, kým GitHub nie je pripojený, alebo na prenos medzi prehliadačmi.</p>
@@ -1369,7 +1461,10 @@ function renderSettings(main){
     </div>
   </div>`;
   const err = $('#sErr');
-  $('#gSave').onclick = () => { const v = $('#gName').value.trim(); writeFile(GAME_FILE, JSON.stringify({nazov: v}, null, 2) + '\n'); rebuild(); render(); toast(v ? 'Názov hry uložený.' : 'Názov hry odstránený.'); };
+  $('#gSave').onclick = () => { const v = $('#gName').value.trim(); writeProj({nazov: v}); render(); toast(v ? 'Názov je uložený.' : 'Názov je odstránený.'); };
+  $('#gDruh').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { writeProj({druh: b.dataset.d}); render(); });
+  main.querySelectorAll('[data-vw]').forEach(c => c.onchange = () => { const sk = [...main.querySelectorAll('[data-vw]')].filter(x => !x.checked).map(x => x.dataset.vw); writeProj({skryte: sk}); render(); });
+  renderProjectsPanel($('#projPanel'));
   $('#sSave').onclick = async () => {
     const n = {owner:$('#sOwner').value.trim(), repo:$('#sRepo').value.trim(), branch:$('#sBranch').value.trim() || 'main', device:$('#sDev').value.trim(), token:$('#sTok').value.trim()};
     if (!n.owner || !n.repo || !n.token){ err.hidden = false; err.textContent = 'Vyplň vlastníka, repozitár aj token.'; return; }
@@ -1387,7 +1482,7 @@ function renderSettings(main){
     else toast('Pripojené. Mapa sa ukladá na GitHub.');
   };
   const now = $('#sNow'); if (now) now.onclick = () => sync();
-  const off = $('#sOff'); if (off) off.onclick = () => confirmBox('Odpojiť toto zariadenie?', 'Token sa z tohto prehliadača vymaže. Karty ostanú na GitHube aj tu. Neodoslané zmeny sa odošlú až po opätovnom pripojení.', 'Odpojiť', () => { cfg = {owner:cfg.owner, repo:cfg.repo, branch:cfg.branch, device:cfg.device}; saveCfg(); docMem = {}; try { localStorage.removeItem(LS_DOCS); } catch {} D.podklady = null; saveLocal(); render(); });
+  const off = $('#sOff'); if (off) off.onclick = () => confirmBox('Odpojiť toto zariadenie?', 'Token sa z tohto prehliadača vymaže. Karty ostanú na GitHube aj tu. Neodoslané zmeny sa odošlú až po opätovnom pripojení.', 'Odpojiť', () => { cfg = {owner:cfg.owner, repo:cfg.repo, branch:cfg.branch, device:cfg.device}; saveCfg(); docMem = {}; try { localStorage.removeItem(pKey(LS_DOCS)); } catch {} D.podklady = null; saveLocal(); render(); });
   $('#bExp').onclick = () => {
     const blob = new Blob([JSON.stringify({format:'herna-mapa', verzia:1, ulozene:nowIso(), subory:Object.fromEntries(Object.entries(D.files).map(([p, f]) => [p, f.text]))}, null, 1)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `herna-mapa-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -1520,12 +1615,12 @@ function recPicker(title, hint, tid, exclude, onPick){
 function typeDialog(t){
   const isNew = !t; const hasRecs = t && recsOf(t.id).length;
   modal(`<h2>${isNew ? 'Nový typ' : 'Upraviť typ'}</h2>
-    <p class="hint">${isNew ? 'Typ je druh vecí v hre, napríklad Politická strana, Osoba, Budova alebo Zákon. Potom mu určíš polia a pridáš záznamy.' : 'Zmena názvu sa prejaví všade. Skratku ID možno meniť len vtedy, keď typ ešte nemá záznamy.'}</p>
+    <p class="hint">${isNew ? `Typ je druh vecí ${W.vHre}, napríklad Politická strana, Osoba, Budova alebo Zákon.`+' Potom mu určíš polia a pridáš záznamy.' : 'Zmena názvu sa prejaví všade. Skratku ID možno meniť len vtedy, keď typ ešte nemá záznamy.'}</p>
     <label class="f" for="tN">Názov (jednotné číslo)</label><input type="text" id="tN" value="${esc(t ? t.nazov : '')}" placeholder="Politická strana">
     <label class="f" for="tM">Množné číslo</label><input type="text" id="tM" value="${esc(t ? t.mnozne : '')}" placeholder="Politické strany">
     <label class="f" for="tP">Skratka ID (2 až 5 veľkých písmen)</label><input type="text" id="tP" value="${esc(t ? t.prefix : '')}" placeholder="STR" maxlength="5" ${hasRecs ? 'disabled' : ''}>
     <p class="hint">Záznamy dostanú ID ako ${esc((t && t.prefix) || 'STR')}-001.</p>
-    <label class="f" for="tD">Na čo tento typ v hre slúži</label><textarea id="tD" rows="2" placeholder="Jednou vetou.">${esc(t ? t.popis || '' : '')}</textarea>
+    <label class="f" for="tD">Na čo tento typ ${W.vHre} slúži</label><textarea id="tD" rows="2" placeholder="Jednou vetou.">${esc(t ? t.popis || '' : '')}</textarea>
     <div class="err" hidden></div>
     <div class="acts">${!isNew && !hasRecs ? '<button class="btn ghost danger" data-del style="margin-right:auto">Zmazať typ</button>' : ''}<button class="btn ghost" data-x>Zrušiť</button><button class="btn primary" data-ok>${isNew ? 'Vytvoriť typ' : 'Uložiť'}</button></div>`, (m, close) => {
     const n = m.querySelector('#tN'), mn = m.querySelector('#tM'), p = m.querySelector('#tP'), d = m.querySelector('#tD'), err = m.querySelector('.err');
@@ -1658,7 +1753,7 @@ function cellText(r, f){
 function renderSvet(main){
   const ts = typesSorted();
   if (!ts.length){
-    main.innerHTML = `<div class="emptyst"><h2>Postav svet hry</h2><p>Tu vznikajú údaje, ktoré bude hra načítavať. Najprv vytvor typ, napríklad Politická strana alebo Osoba, urč mu polia a potom pridávaj záznamy.</p><div class="btns"><button class="btn primary" id="nt1">${I.plus}Vytvoriť prvý typ</button></div></div>`;
+    main.innerHTML = `<div class="emptyst"><h2>${W.svetT}</h2><p>Tu vznikajú údaje, ktoré bude ${W.hra} načítavať. Najprv vytvor typ, napríklad Politická strana alebo Osoba, urč mu polia a potom pridávaj záznamy.</p><div class="btns"><button class="btn primary" id="nt1">${I.plus}Vytvoriť prvý typ</button></div></div>`;
     $('#nt1').onclick = () => typeDialog(null); return;
   }
   const t = types[ui.svetTyp] || ts[0]; ui.svetTyp = t.id;
@@ -1680,7 +1775,7 @@ function renderTypeView(el, t){
   const tab = ui.svetTab === 'polia' ? 'polia' : 'zaznamy';
   el.innerHTML = `<button class="btn ghost small backbtn" id="bk">${I.back}Typy</button>
     <div class="cardhead"><span class="stamp" title="Skratka ID">${esc(t.prefix)}</span><div style="flex:1;min-width:0"><h2 class="title" style="margin:0;border:none;padding:2px 0">${esc(t.mnozne || t.nazov)}</h2>${t.popis ? `<p class="hint" style="margin:2px 0 0">${esc(t.popis)}</p>` : ''}</div>
-      <span class="badge ${t.hra ? 'ok' : ''}" title="Či hra tento typ už načítava">${t.hra ? 'v hre' : 'zatiaľ nie v hre'}</span><button class="btn ghost small" id="et">Upraviť typ</button></div>
+      <span class="badge ${t.hra ? 'ok' : ''}" title="Či ${W.hra} tento typ už načítava">${t.hra ? W.vHre : 'zatiaľ ' + W.nieVHre}</span><button class="btn ghost small" id="et">Upraviť typ</button></div>
     <div class="tabsmall" style="margin-top:14px"><div class="seg"><button data-tab="zaznamy" aria-pressed="${tab === 'zaznamy'}">Záznamy (${recsOf(t.id).length})</button><button data-tab="polia" aria-pressed="${tab === 'polia'}">Polia (${t.polia.length})</button></div><span class="spacer"></span>
       ${tab === 'zaznamy' ? `<button class="btn primary small" id="nr">${I.plus}Nový záznam</button>` : `<button class="btn primary small" id="nf">${I.plus}Pridať pole</button>`}</div>
     <div id="tv"></div>`;
@@ -1701,7 +1796,7 @@ function renderTypeView(el, t){
     tv.innerHTML = `<ul class="flist">
       <li class="fixed"><span class="fn">Názov</span><span class="ft">Krátky text · každý záznam ho má</span></li>
       ${t.polia.map((f, i) => `<li><span class="fn">${esc(f.nazov)}${f.povinne ? ' <span class="req" title="Povinné">*</span>' : ''}</span><span class="ft">${esc(FT[f.typ] ? FT[f.typ].n : f.typ)}${detail(f) ? ' · ' + esc(detail(f)) : ''}</span>
-        <span class="badge ${f.hra ? 'ok' : ''}">${f.hra ? 'v hre' : 'nie v hre'}</span>
+        <span class="badge ${f.hra ? 'ok' : ''}">${f.hra ? W.vHre : W.nieVHre}</span>
         <span class="facts"><button class="btn ghost small" data-up="${i}" aria-label="Posunúť vyššie">${I.up}</button><button class="btn ghost small" data-dn="${i}" aria-label="Posunúť nižšie">${I.down}</button><button class="btn ghost small" data-ed="${i}">Upraviť</button><button class="btn ghost small danger" data-rm="${i}">Zmazať</button></span></li>`).join('')}
     </ul>${t.polia.length ? '' : '<p class="none">Typ zatiaľ nemá vlastné polia. Pridaj napríklad ideológiu, rozpočet alebo predsedu.</p>'}
     <p class="hint" style="margin-top:14px">„V hre“ označuje, či hra pole už používa. Nastavujú to agenti, keď ho naprogramujú. Hodnoty polí, ktoré hra používa, sa prejavia v ďalšej novej hre.</p>`;
@@ -2090,7 +2185,7 @@ function renderPostupy(list, card, ctx){
       <div class="tabsmall"><span class="lbl">Kroky</span></div>
       <ol class="steps">${(p.kroky || []).map((k, i) => { const dd = druhy[k.druh]; return `<li class="step glass"><div class="sthead"><span class="stn">${i + 1}</span>
           <select data-kd="${i}" aria-label="Druh kroku"><option value="">Vyber druh kroku…</option>${ds.map(x => `<option value="${x.id}" ${k.druh === x.id ? 'selected' : ''}>${esc(x.nazov)}</option>`).join('')}</select>
-          ${dd ? `<span class="badge ${dd.hra ? 'ok' : ''}">${dd.hra ? 'v hre' : 'nie v hre'}</span>` : ''}
+          ${dd ? `<span class="badge ${dd.hra ? 'ok' : ''}">${dd.hra ? W.vHre : W.nieVHre}</span>` : ''}
           <span class="spacer"></span><button class="btn ghost small" data-ku="${i}" aria-label="Posunúť vyššie">${I.up}</button><button class="btn ghost small" data-kdn="${i}" aria-label="Posunúť nižšie">${I.down}</button><button class="btn ghost small danger" data-kr="${i}">Zmazať</button></div>
         <div class="grid2"><div><label class="f">Pomenovanie kroku</label><input type="text" data-kn="${i}" value="${esc(k.nazov || '')}" placeholder="${dd ? esc(dd.nazov) : ''}"></div>
           <div><label class="f">Kto ho vykonáva</label><div class="kids">${k.kto ? `<span class="chip ${exists(k.kto) ? '' : 'broken'}" data-open="${esc(k.kto)}">${esc(label(k.kto))}</span><button class="btn ghost small" data-kc="${i}" aria-label="Odstrániť">×</button>` : ''}<button class="btn small" data-kk="${i}">${k.kto ? 'Zmeniť…' : 'Vybrať…'}</button></div></div></div>
@@ -2235,7 +2330,7 @@ function overviewProgress(){
     document.querySelectorAll('details.etapa').forEach(d => d.addEventListener('toggle', () => { if (d.open){ ui.openEtapa = d.dataset.et; document.querySelectorAll('details.etapa').forEach(o => { if (o !== d) o.open = false; }); } else if (ui.openEtapa === d.dataset.et) ui.openEtapa = null; saveUi(); }));
   }, 0);
   return `<div class="pane glass" style="grid-column:1/-1">
-      <div class="gaterow"><p class="gate">${g} % <small>celej hry je hotové</small></p><p class="gate g2">${designed} % <small>je vymyslené</small></p></div>
+      <div class="gaterow"><p class="gate">${g} % <small>celej ${W.hry} je hotové</small></p><p class="gate g2">${designed} % <small>je vymyslené</small></p></div>
       ${pbar(leaves)}
       <div class="legend">${POKROK.map(p => `<span><i class="dot p-${p.k}"></i>${p.n} ${leaves.filter(c => pokrok(c) === p.k).length}</span>`).join('')}</div>
       <p class="hint" style="margin:10px 0 0">Počíta sa z častí, ktoré už nemajú podkarty. Váhy: nevymyslené 0 %, vymyslené 25 %, vo vývoji 50 %, na overenie 85 %, hotové 100 %.</p>
@@ -2338,14 +2433,14 @@ function planPrompt(){
   else zm = `Od posledného plánu (${kedy(plan.vytvorene) || 'dátum neuvedený'}) sa zmenili tieto karty:` + [['zmenené', ch.zmenene], ['nové', ch.nove], ['zmazané', ch.zmazane]].filter(x => x[1].length).map(([t, l]) => `\n- ${t}: ${l.slice(0, 40).map(nm).join('; ')}${l.length > 40 ? ` a ďalších ${l.length - 40}` : ''}`).join('');
   const nPoz = Object.values(planRoz.balicky).filter(r => r.poznamka).length + Object.values(planRoz.pripomienky).filter(r => r.odpoved).length;
   return `Odpovedaj po slovensky, stručne a bez žargónu.
-Aktualizuj plán vývoja hry. Repozitár s obsahom Hernej mapy je ${cfg.repo ? `„${cfg.repo}“` : 'súkromný repozitár so scenárom'} a na PC je naklonovaný v otvorenom priečinku. Postupuj presne podľa návodu plan/POSTUP.md v tomto repozitári. Začni stiahnutím najnovšieho stavu z GitHubu (git pull).
+Aktualizuj plán vývoja ${W.hry}. Repozitár s obsahom Hernej mapy je ${cfg.repo ? `„${cfg.repo}“` : 'súkromný repozitár so scenárom'} a na PC je naklonovaný v otvorenom priečinku. Postupuj presne podľa návodu plan/POSTUP.md v tomto repozitári. Začni stiahnutím najnovšieho stavu z GitHubu (git pull).
 ${zm}
 ${nPoz ? `Mám ${nPoz} poznámok k balíkom alebo odpovedí na pripomienky (plan/rozhodnutia.json). Zapracuj ich.\n` : ''}Na konci napíš: čo sa v pláne zmenilo, nové pripomienky k scenáru, čo sa nepodarilo a hash commitu.`;
 }
 function planPromptDialog(){
   const pend = D.dirty.length + D.deleted.length;
   modal(`<h2>${plan ? 'Aktualizovať plán vývoja' : 'Vytvoriť plán vývoja'}</h2>
-    <p class="hint">Plán zostaví agent na tvojom PC. Skopíruj prompt a vlož ho do <b>Claude Code vo VS Code</b> (otvorený priečinok, v ktorom je repozitár so scenárom aj repozitár hry). Model <b>Opus</b>, úsilie <b>vysoké</b>. Keď agent skončí, plán sa tu do minúty objaví sám.</p>
+    <p class="hint">Plán zostaví agent na tvojom PC. Skopíruj prompt a vlož ho do <b>Claude Code vo VS Code</b> (otvorený priečinok, v ktorom je repozitár so scenárom aj repozitár ${W.hry}). Model <b>Opus</b>, úsilie <b>vysoké</b>. Keď agent skončí, plán sa tu do minúty objaví sám.</p>
     ${!gh.ok() ? '<p class="err">GitHub nie je pripojený. Agent číta scenár z GitHubu, preto ho najprv pripoj v Nastaveniach.</p>' : pend ? `<p class="err">Ešte sa ukladajú tvoje zmeny (${pend}). Počkaj, kým bude hore „Uložené na GitHube“, inak ich agent neuvidí.</p>` : ''}
     <textarea readonly rows="10" id="ppt" aria-label="Prompt pre agenta">${esc(planPrompt())}</textarea>
     <div class="acts"><button class="btn ghost" data-x>Zavrieť</button><button class="btn primary" data-ok>${I.copy}Kopírovať prompt</button></div>`, (m, close) => {
@@ -2365,7 +2460,7 @@ function goPlan(tab, id){ ui.view = 'plan'; ui.planTab = tab; if (tab === 'balic
 function renderPlan(main){
   if (!plan){
     const n = Object.keys(cards).length;
-    main.innerHTML = `<div class="emptyst"><h2>Plán vývoja zatiaľ nie je</h2><p>Agent prečíta tvoj scenár a navrhne, v akom poradí hru stavať: pracovné balíky s nadväznosťami a etapami a k tomu pripomienky k scenáru. Balíky potom schvaľuješ a schválené sa stanú úlohami pre agentov v hre.</p>${n ? '' : '<p class="hint">Plán vychádza len zo scenára. Najprv napíš v Scenári aspoň základné karty.</p>'}<div class="btns"><button class="btn primary" id="mkPlan">${I.plan}Vytvoriť prvý plán</button>${n ? '' : '<button class="btn" id="toS">Prejsť do Scenára</button>'}</div></div>`;
+    main.innerHTML = `<div class="emptyst"><h2>Plán vývoja zatiaľ nie je</h2><p>Agent prečíta tvoj scenár a navrhne, v akom poradí ${W.hru} stavať: pracovné balíky s nadväznosťami a etapami a k tomu pripomienky k scenáru. Balíky potom schvaľuješ a schválené sa stanú úlohami pre agentov ${W.vHre}.</p>${n ? '' : '<p class="hint">Plán vychádza len zo scenára. Najprv napíš v Scenári aspoň základné karty.</p>'}<div class="btns"><button class="btn primary" id="mkPlan">${I.plan}Vytvoriť prvý plán</button>${n ? '' : '<button class="btn" id="toS">Prejsť do Scenára</button>'}</div></div>`;
     $('#mkPlan').onclick = planPromptDialog; const t = $('#toS'); if (t) t.onclick = () => go('scenar');
     return;
   }
@@ -2436,7 +2531,7 @@ function renderBalik(card, b, chSet){
     <div class="cardhead"><span class="stamp" title="ID balíka">${esc(b.id)}</span><h2 class="ptitle">${esc(b.nazov || b.id)}</h2></div>
     <div class="meta"><span class="bst"><i class="bs bs-${st}"></i>${esc(BSTAV[st])}</span>${b.druh ? `<span class="tag">${esc(DRUH_B[b.druh] || b.druh)}</span>` : ''}${b.velkost ? `<span class="tag">${esc(VELKOST[b.velkost] || b.velkost)}</span>` : ''}${!['hotove', 'zahodene'].includes(st) ? `<span class="tag ${rd === 'pripravene' ? 'ok' : 'wait'}">${esc(PRIP[rd])}</span>` : ''}</div>
     ${st === 'zmeneny' ? `<div class="issue warn">${I.warn}<div>Agent balík od tvojho schválenia zmenil. Pozri, čo sa v ňom zmenilo (vpravo „Zmeny oproti minulému plánu“), a schváľ ho znova.</div></div>` : ''}
-    ${st === 'na_overenie' ? `<div class="issue info">${I.info}<div>Agent hlási, že balík je hotový. Vyskúšaj ho v hre a potvrď.${v.poznamka ? ` Poznámka agenta: ${esc(v.poznamka)}` : ''}</div></div>` : st === 'vyvoj' && v.poznamka ? `<p class="hint">Agent: ${esc(v.poznamka)}</p>` : ''}
+    ${st === 'na_overenie' ? `<div class="issue info">${I.info}<div>Agent hlási, že balík je hotový. Vyskúšaj ho ${W.vHre} a potvrď.${v.poznamka ? ` Poznámka agenta: ${esc(v.poznamka)}` : ''}</div></div>` : st === 'vyvoj' && v.poznamka ? `<p class="hint">Agent: ${esc(v.poznamka)}</p>` : ''}
     ${changed.length ? `<div class="issue info">${I.info}<div>Od vzniku plánu sa zmenili karty ${changed.map(chipCard).join(' ')}. Pri ďalšej aktualizácii ich agent zohľadní.</div></div>` : ''}
     <div class="pacts">${acts.map(([k, t, c]) => `<button class="btn ${c}" data-ba="${k}">${t}</button>`).join('')}${st !== 'zahodene' ? `<span class="spacer"></span><button class="btn ghost small" data-mv="-1" aria-label="Posunúť skôr">${I.up}Skôr</button><button class="btn ghost small" data-mv="1" aria-label="Posunúť neskôr">${I.down}Neskôr</button>` : ''}</div>
     ${b.pre_hraca ? `<label class="f">Čo z toho bude mať hráč</label><p class="lead">${inline(b.pre_hraca)}</p>` : ''}
@@ -2545,10 +2640,9 @@ function refreshIndex(){
 
 /* ============ Podklady a moje poznámky ============ */
 // podklady (napr. kompendium z V1) sa čítajú len zo súkromného repozitára po pripojení tokenom; v kóde aplikácie nie je z nich nič
-const NOTES_FILE = 'poznamky/podklady.json', LS_DOCS = 'hernaMapa.docs.v1';
+const NOTES_FILE = 'poznamky/podklady.json';
 const NOTE_ST = {preberam:'Preberám', zjednodusene:'Preberám zjednodušene', neskor:'Možno neskôr', nepreberam:'Nepreberám'};
 let docNotes = {}, zosity = {}, docMem = {};
-try { docMem = JSON.parse(localStorage.getItem(LS_DOCS) || '{}') || {}; } catch { docMem = {}; }
 function loadNotes(){
   docNotes = {}; zosity = {};
   if (D.files[NOTES_FILE]){ try { const o = JSON.parse(D.files[NOTES_FILE].text); if (o && typeof o === 'object') docNotes = o.dokumenty && typeof o.dokumenty === 'object' ? o.dokumenty : {}; } catch {} }
@@ -2561,11 +2655,7 @@ function loadNotes(){
 const saveNotes = () => writeFile(NOTES_FILE, JSON.stringify({dokumenty: docNotes}, null, 2) + '\n');
 function saveZosit(z){ z.upravene = nowIso(); zosity[z.id] = z; writeFile(`poznamky/zosity/${z.id}.md`, `---\nnazov: ${JSON.stringify(z.nazov)}\nupravene: ${z.upravene}\n---\n${z.text}\n`); }
 const slugSk = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/ /g, '-');
-const docList = () => Object.entries(D.podklady || {}).map(([path, v]) => ({path, sha: v.sha, size: v.size, pdf: /\.pdf$/i.test(path)})).sort((a, b) => a.path.localeCompare(b.path, 'sk'));
-const docName = d => { const t = docMem[d.path] && docMem[d.path].sha === d.sha && docMem[d.path].title; return t || d.path.split('/').pop().replace(/\.(md|pdf)$/i, '').replace(/_/g, ' '); };
 const sizeTxt = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' kB';
-// zoznam podkladov zo stromu repozitára (bez kópií zdrojov)
-const isPodklad = p => p.startsWith('podklady/') && /\.(md|pdf)$/i.test(p) && !/\/zdroje\//.test(p) && !/(^|\/)README\.md$/i.test(p);
 let podkladyBusy = false;
 async function refreshPodklady(){
   if (!gh.ok() || podkladyBusy) return;
@@ -2585,7 +2675,7 @@ async function loadDoc(d){
   const text = new TextDecoder().decode(await blobBytes(d.sha));
   const h1 = text.match(/^#\s+(.+)$/m);
   docMem[d.path] = {sha: d.sha, text, title: h1 ? h1[1].trim() : ''};
-  try { localStorage.setItem(LS_DOCS, JSON.stringify(docMem)); } catch { try { localStorage.removeItem(LS_DOCS); } catch {} }
+  try { localStorage.setItem(pKey(LS_DOCS), JSON.stringify(docMem)); } catch { try { localStorage.removeItem(pKey(LS_DOCS)); } catch {} }
   return text;
 }
 // Markdown dokumentu: nadpisy s kotvami, tabuľky, vnorené zoznamy, citácie, kód
@@ -2701,6 +2791,126 @@ Na konci napíš, ktoré karty si vytvoril alebo doplnil a čo si dal do inboxu.
     m.querySelector('[data-ok]').onclick = async () => { const ta = m.querySelector('#zpt'); if (!sel.size){ toast('Vyber aspoň jednu časť.'); return; } try { await navigator.clipboard.writeText(ta.value); toast('Prompt je skopírovaný. Vlož ho do Claude Code.'); } catch { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('Prompt je skopírovaný.'); } catch {} } };
   });
 }
+// knižnica podkladov: všetko v podklady/ okrem kópií zdrojov a README; súbory s rovnakým menom (md + pdf + html) tvoria jeden dokument
+const isPodklad = p => p.startsWith('podklady/') && !/\/zdroje\//.test(p) && !/(^|\/)README\.md$/i.test(p) && !/(^|\/)\.[^/]*$/.test(p);
+const extOf = p => ((p.match(/\.([^./]+)$/) || [])[1] || '').toLowerCase();
+function libDocs(){
+  const items = {};
+  for (const [p, v] of Object.entries(D.podklady || {})){
+    const base = p.replace(/\.[^./]+$/, '');
+    const it = items[base] = items[base] || {base, folder: p.split('/').slice(1, -1).join('/'), files:{}};
+    it.files[extOf(p)] = Object.assign({path: p}, v);
+  }
+  return Object.values(items).map(it => {
+    const main = it.files.md || it.files.txt || it.files.pdf || Object.values(it.files)[0];
+    const kind = it.files.md || it.files.txt ? 'text' : it.files.pdf ? 'pdf' : 'subor';
+    return Object.assign(it, {main, kind, path: main.path, sha: main.sha, size: main.size, pdf: it.files.pdf || null});
+  }).sort((a, b) => a.folder.localeCompare(b.folder, 'sk') || docName(a).localeCompare(docName(b), 'sk'));
+}
+const docName = d => { const c = docMem[d.path]; const t = c && c.sha === d.sha && c.title; return t || d.path.split('/').pop().replace(/\.[^./]+$/, '').replace(/_/g, ' '); };
+const KIND_N = {text:'text', pdf:'PDF', subor:'súbor'};
+const folderName = f => f || 'Hlavný priečinok';
+const MIME = {pdf:'application/pdf', png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', svg:'image/svg+xml', webp:'image/webp', txt:'text/plain', md:'text/markdown', html:'text/html', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+async function openFile(f, download){
+  const bytes = await blobBytes(f.sha), ext = extOf(f.path);
+  const url = URL.createObjectURL(new Blob([bytes], {type: MIME[ext] || 'application/octet-stream'}));
+  if (download){ const a = document.createElement('a'); a.href = url; a.download = f.path.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); return url; }
+  return url;
+}
+// priamy commit do súkromného repozitára (podklady sa nesledujú v bežnej synchronizácii)
+async function ghCommitDirect(changes, message){
+  for (let attempt = 0; attempt < 3; attempt++){
+    const ref = await gh.req('GET', `/git/ref/heads/${encodeURIComponent(branch())}`), head = ref.object.sha;
+    const commit = await gh.req('GET', `/git/commits/${head}`);
+    const entries = [];
+    for (const c of changes){
+      if (c.del) entries.push({path: c.path, mode:'100644', type:'blob', sha: null});
+      else if (c.base64){ const b = await gh.req('POST', '/git/blobs', {content: c.base64, encoding:'base64'}); entries.push({path: c.path, mode:'100644', type:'blob', sha: b.sha}); }
+      else entries.push({path: c.path, mode:'100644', type:'blob', content: c.text});
+    }
+    const t = await gh.req('POST', '/git/trees', {base_tree: commit.tree.sha, tree: entries});
+    const nc = await gh.req('POST', '/git/commits', {message: message + (cfg.device ? ` [${cfg.device}]` : ''), tree: t.sha, parents: [head]});
+    try { await gh.req('PATCH', `/git/refs/heads/${encodeURIComponent(branch())}`, {sha: nc.sha, force: false}); return nc.sha; }
+    catch (e){ if (e.status === 422 || e.status === 409) continue; throw e; }
+  }
+  throw new Error('GitHub práve ukladá iné zmeny, skús to o chvíľu znova.');
+}
+const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const safeName = s => String(s || '').replace(/[\\/:*?"<>|#]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '');
+function uniquePath(p){ if (!(D.podklady || {})[p]) return p; const m = p.match(/^(.*?)(\.[^./]+)?$/); let i = 2; while ((D.podklady || {})[`${m[1]} (${i})${m[2] || ''}`]) i++; return `${m[1]} (${i})${m[2] || ''}`; }
+async function afterLibCommit(textByPath){
+  podkladyBusy = false; await refreshPodklady();
+  for (const [p, text] of Object.entries(textByPath || {})){ const v = (D.podklady || {})[p]; if (v){ const h1 = text.match(/^#\s+(.+)$/m); docMem[p] = {sha: v.sha, text, title: h1 ? h1[1].trim() : ''}; } }
+  try { localStorage.setItem(pKey(LS_DOCS), JSON.stringify(docMem)); } catch {}
+}
+function addDocDialog(){
+  const folders = [...new Set(libDocs().map(d => d.folder))].sort((a, b) => a.localeCompare(b, 'sk'));
+  let mode = 'novy';
+  const fSel = `<select id="adF">${folders.map(f => `<option value="${esc(f)}" ${f === (ui.podFolder || '') ? 'selected' : ''}>${esc(folderName(f))}</option>`).join('')}<option value="__new">Nový priečinok…</option></select><input type="text" id="adFN" placeholder="Názov nového priečinka, napr. Vzory zákonov" hidden style="margin-top:6px">`;
+  modal(`<h2>Pridať dokument</h2>
+    <div class="seg" id="adM" style="margin-bottom:10px"><button data-m="novy" aria-pressed="true">Napísať nový</button><button data-m="subor" aria-pressed="false">Nahrať súbor</button></div>
+    <label class="f" for="adF">Priečinok</label>${fSel}
+    <div id="adNovy"><label class="f" for="adN">Názov dokumentu</label><input type="text" id="adN" placeholder="napr. Vzor zákona o voľbách" autocomplete="off"></div>
+    <div id="adSubor" hidden><label class="f" for="adFile">Súbory</label><input type="file" id="adFile" multiple accept=".md,.txt,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.gif,.svg,.webp,.html">
+      <p class="hint">Text (.md, .txt) uvidíš priamo tu, PDF a obrázky sa otvoria, ostatné súbory (napr. Word) si stiahneš. Najviac 20 MB na súbor. Agenti čítajú najlepšie text (.md).</p></div>
+    <p class="hint">Dokument sa uloží do súkromného repozitára projektu (priečinok podklady/). Vidíš ho len ty a agenti, keď ich naň odkážeš.</p>
+    <div class="err" id="adErr" hidden></div>
+    <div class="acts"><button class="btn ghost" data-x>Zrušiť</button><button class="btn primary" data-ok>Pridať</button></div>`, (m, close) => {
+    const fs = m.querySelector('#adF'), fn = m.querySelector('#adFN');
+    if (!folders.length){ fs.value = '__new'; fn.hidden = false; }
+    fs.onchange = () => { fn.hidden = fs.value !== '__new'; if (!fn.hidden) fn.focus(); };
+    m.querySelectorAll('#adM [data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; m.querySelectorAll('#adM [data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); m.querySelector('#adNovy').hidden = mode !== 'novy'; m.querySelector('#adSubor').hidden = mode !== 'subor'; });
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelector('[data-ok]').onclick = async () => {
+      const err = m.querySelector('#adErr'), fail = t => { err.hidden = false; err.textContent = t; };
+      const folder = fs.value === '__new' ? safeName(fn.value) : fs.value;
+      if (fs.value === '__new' && !folder) return fail('Napíš názov priečinka.');
+      const dir = 'podklady/' + (folder ? folder + '/' : '');
+      const btn = m.querySelector('[data-ok]'); btn.disabled = true; btn.textContent = 'Ukladám…';
+      try {
+        if (mode === 'novy'){
+          const name = safeName(m.querySelector('#adN').value); if (!name){ btn.disabled = false; btn.textContent = 'Pridať'; return fail('Napíš názov dokumentu.'); }
+          const path = uniquePath(dir + name + '.md'), text = `# ${name}\n\n`;
+          await ghCommitDirect([{path, text}], `Podklady: nový dokument ${name}`);
+          await afterLibCommit({[path]: text});
+          close(); ui.podFolder = folder; ui.podDoc = path; ui.podEdit = true; ui.podMob = 'detail'; saveUi(); render(); toast('Dokument je vytvorený. Môžeš písať.');
+        } else {
+          const files = [...m.querySelector('#adFile').files]; if (!files.length){ btn.disabled = false; btn.textContent = 'Pridať'; return fail('Vyber aspoň jeden súbor.'); }
+          if (files.some(f => f.size > 20 * 1048576)){ btn.disabled = false; btn.textContent = 'Pridať'; return fail('Niektorý súbor má viac ako 20 MB.'); }
+          const changes = [], texts = {};
+          for (const f of files){
+            const path = uniquePath(dir + safeName(f.name)), ext = extOf(path);
+            if (ext === 'md' || ext === 'txt'){ const text = await f.text(); changes.push({path, text}); texts[path] = text; }
+            else changes.push({path, base64: b64(new Uint8Array(await f.arrayBuffer()))});
+          }
+          await ghCommitDirect(changes, `Podklady: nahraté ${files.length === 1 ? safeName(files[0].name) : files.length + ' súbory'}`);
+          await afterLibCommit(texts);
+          close(); ui.podFolder = folder; ui.podDoc = null; saveUi(); render(); toast(files.length === 1 ? 'Súbor je nahratý.' : 'Súbory sú nahraté.');
+        }
+      } catch (e){ btn.disabled = false; btn.textContent = 'Pridať'; fail('Uloženie zlyhalo: ' + (e.message || '')); }
+    };
+    setTimeout(() => m.querySelector(folders.length ? '#adN' : '#adFN').focus(), 30);
+  });
+}
+function renderLibrary(tp, card, ctx, main){
+  const docs = libDocs(), folders = [...new Set(docs.map(d => d.folder))].sort((a, b) => a.localeCompare(b, 'sk'));
+  if (ui.podFolder !== undefined && ui.podFolder !== null && ui.podFolder !== '' && !folders.includes(ui.podFolder)) ui.podFolder = null;
+  const cur = ui.podFolder === undefined ? null : ui.podFolder;
+  $('#pl', tp).innerHTML = `<button class="btn small" id="adBtn" style="margin-bottom:10px">${I.plus}Pridať dokument</button>
+    <ul class="toc flist"><li><button data-fo="__all" ${cur === null ? 'aria-current="true"' : ''}>Všetky dokumenty</button><span class="hint">${docs.length}</span></li>${folders.map(f => `<li><button data-fo="${esc(f)}" ${cur === f ? 'aria-current="true"' : ''}>${esc(folderName(f))}</button><span class="hint">${docs.filter(d => d.folder === f).length}</span></li>`).join('')}</ul>`;
+  const shown = cur === null ? docs : docs.filter(d => d.folder === cur);
+  const groups = cur === null ? folders : [cur];
+  const nNotes = d => Object.keys(docNotes[d.path] || {}).length;
+  card.innerHTML = `<button class="btn ghost small backbtn" id="podback">${I.back}Priečinky</button><h2 class="ptitle">${cur === null ? 'Podklady' : esc(folderName(cur))}</h2>
+    <p class="hint">Dokumenty na čítanie a poznámky. Sú len v súkromnom repozitári projektu.</p>
+    ${shown.length ? groups.map(g => { const l = shown.filter(d => d.folder === g); return l.length ? `<section class="psec">${cur === null ? `<h3>${esc(folderName(g))}</h3>` : ''}<div class="dlist">${l.map(d => `<button class="ditem" data-doc="${esc(d.path)}"><span class="dk dk-${d.kind}">${KIND_N[d.kind]}${d.kind === 'subor' ? ' ' + esc(extOf(d.path)) : ''}</span><span class="dn">${esc(docName(d))}</span><span class="hint">${sizeTxt(d.size || 0)}${d.pdf && d.kind === 'text' ? ' · aj PDF' : ''}${nNotes(d) ? ` · poznámky ${nNotes(d)}` : ''}</span></button>`).join('')}</div></section>` : ''; }).join('') : '<p class="none">Zatiaľ tu nie je žiadny dokument. Klikni „Pridať dokument“.</p>'}`;
+  ctx.innerHTML = `<section><h3>Podklady</h3><p class="hint" style="margin:0">Sem patria materiály, z ktorých čerpáš: kompendium z V1, vzory zákonov, šablóny, rešerše. Text (.md) uvidíš priamo tu a k jeho kapitolám si môžeš písať poznámky. PDF a obrázky sa otvoria, iné súbory si stiahneš.</p></section>
+    <section><h3>Pre agentov</h3><p class="hint" style="margin:0">Agenti podklady nečítajú celé ani sami od seba. Otvoria len dokument alebo kapitolu, na ktorú ich odkážeš v karte alebo v prompte.</p></section>`;
+  $('#adBtn', tp).onclick = addDocDialog;
+  tp.querySelectorAll('[data-fo]').forEach(b => b.onclick = () => { ui.podFolder = b.dataset.fo === '__all' ? null : b.dataset.fo; ui.podMob = 'detail'; saveUi(); render(); });
+  card.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { ui.podDoc = b.dataset.doc; ui.podEdit = false; ui.podMob = 'list'; saveUi(); render(); });
+  const bk = $('#podback', card); if (bk) bk.onclick = () => { ui.podMob = 'folders'; saveUi(); render(); };
+}
 function renderPodklady(main){
   if (!gh.ok()){
     main.innerHTML = `<div class="emptyst"><h2>Podklady</h2><p>Podklady sa načítavajú len zo súkromného repozitára, preto sú vidieť až po pripojení GitHubu tvojím tokenom. Vo verejnej aplikácii z nich nie je nič.</p><div class="btns"><button class="btn primary" id="toSet">Otvoriť Nastavenia</button></div></div>`;
@@ -2709,17 +2919,49 @@ function renderPodklady(main){
   if (!D.podklady){ main.innerHTML = '<div class="emptyst"><h2>Podklady</h2><p>Načítavam zoznam podkladov…</p></div>'; refreshPodklady(); return; }
   setTimeout(refreshPodklady, 50);
   const tab = ui.podTab === 'zosity' ? 'zosity' : 'dok';
+  const docs = libDocs();
+  const d = tab === 'dok' && ui.podDoc ? docs.find(x => x.path === ui.podDoc || Object.values(x.files).some(f => f.path === ui.podDoc)) : null;
   const mob = ui.podMob || 'list';
-  main.innerHTML = `<div class="cols ${mob === 'list' ? 'hastree-only' : 'hascard'}"><aside class="pane glass treep" aria-label="Obsah"></aside><article class="pane glass card doccard"></article><aside class="pane glass ctx"></aside></div>`;
+  const listOnly = tab === 'dok' && !d ? mob === 'folders' : mob === 'list';
+  main.innerHTML = `<div class="cols ${listOnly ? 'hastree-only' : 'hascard'}"><aside class="pane glass treep" aria-label="Obsah"></aside><article class="pane glass card doccard"></article><aside class="pane glass ctx"></aside></div>`;
   const tp = $('.treep', main), card = $('.card', main), ctx = $('.ctx', main);
   tp.innerHTML = `<div class="seg" style="margin-bottom:12px;width:100%"><button data-pt="dok" aria-pressed="${tab === 'dok'}" style="flex:1">Dokumenty</button><button data-pt="zosity" aria-pressed="${tab === 'zosity'}" style="flex:1">Moje zošity ${Object.keys(zosity).length}</button></div><div id="pl"></div>`;
   tp.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { ui.podTab = b.dataset.pt; ui.podMob = 'list'; saveUi(); render(); });
   if (tab === 'zosity') return renderZosity($('#pl', tp), card, ctx);
-  const docs = docList(), mds = docs.filter(d => !d.pdf);
-  if (!mds.length){ $('#pl', tp).innerHTML = '<p class="none">V súkromnom repozitári zatiaľ nie sú žiadne podklady (priečinok podklady/).</p>'; card.innerHTML = '<p class="none">Žiadne podklady.</p>'; ctx.innerHTML = ''; return; }
-  if (!mds.some(d => d.path === ui.podDoc)) ui.podDoc = mds[0].path;
-  const d = mds.find(x => x.path === ui.podDoc);
-  const pdf = docs.find(x => x.pdf && x.path.replace(/\.pdf$/i, '') === d.path.replace(/\.md$/i, ''));
+  if (!d){ ui.podDoc = null; return renderLibrary(tp, card, ctx, main); }
+  ui.podDoc = d.path;
+  const back = `<button class="btn ghost small" id="toLib" style="margin-bottom:8px">${I.back}Všetky dokumenty</button>`;
+  const dn = docNotes[d.path] || {};
+  const docNote = dn._dok;
+  // spoločný pravý panel
+  const ctxHead = `<section><h3>Dokument</h3><p style="margin:0 0 4px">${esc(docName(d))}</p><p class="hint" style="margin:0 0 8px">${esc(folderName(d.folder))} · ${sizeTxt(d.size || 0)}</p>
+      <div class="pacts" style="margin:6px 0">${d.pdf ? `<button class="btn" id="pdfBtn">${I.book}Otvoriť PDF</button><a id="pdfLink" class="btn primary" hidden target="_blank" rel="noopener">Otvoriť PDF</a>` : ''}${d.kind === 'text' && !ui.podEdit ? `<button class="btn ghost" id="edBtn">Upraviť text</button>` : ''}<button class="btn ghost danger" id="delDoc">Zmazať</button></div>
+      <p class="hint">Vidíš ho len ty: číta sa zo súkromného repozitára cez tvoj token.</p></section>
+    <section><h3>Poznámka k celému dokumentu</h3>${docNote ? noteHtml(docNote) : ''}<button class="nbtn" id="docNote">${docNote ? 'Upraviť poznámku' : '+ Moja poznámka'}</button></section>`;
+  const bindCtxHead = heads => {
+    $('#docNote', ctx).onclick = () => noteDialog(d.path, '_dok', 'Celý dokument: ' + docName(d));
+    const pb2 = $('#pdfBtn', ctx);
+    if (pb2) pb2.onclick = async () => { pb2.disabled = true; pb2.textContent = 'Načítavam PDF…'; try { const url = await openFile(d.pdf); const a = $('#pdfLink', ctx); a.href = url; a.hidden = false; pb2.hidden = true; const w = window.open(url, '_blank'); if (!w) toast('PDF je pripravené, klikni „Otvoriť PDF“.'); } catch { pb2.disabled = false; pb2.textContent = 'Otvoriť PDF'; toast('PDF sa nepodarilo načítať.'); } };
+    const eb = $('#edBtn', ctx); if (eb) eb.onclick = () => { ui.podEdit = true; ui.podMob = 'detail'; saveUi(); render(); };
+    $('#delDoc', ctx).onclick = () => confirmBox('Zmazať dokument?', `„${docName(d)}“ sa zmaže z repozitára${Object.keys(d.files).length > 1 ? ' (aj súvisiace súbory: ' + Object.keys(d.files).join(', ') + ')' : ''}. V histórii na GitHube ostane. Tvoje poznámky k nemu sa zmažú tiež.`, 'Zmazať', async () => {
+      try { await ghCommitDirect(Object.values(d.files).map(f => ({path: f.path, del: true})), `Podklady: zmazaný ${docName(d)}`); }
+      catch (e){ toast('Zmazanie zlyhalo: ' + (e.message || '')); return; }
+      if (docNotes[d.path]){ delete docNotes[d.path]; saveNotes(); }
+      Object.values(d.files).forEach(f => delete docMem[f.path]); ui.podDoc = null; saveUi(); await afterLibCommit({}); render(); toast('Dokument je zmazaný.');
+    });
+  };
+  if (d.kind !== 'text'){
+    tp.querySelector('#pl').innerHTML = back + `<p class="hint">${d.kind === 'pdf' ? 'PDF sa otvorí v novom okne.' : 'Tento súbor sa tu nedá zobraziť, môžeš si ho stiahnuť.'}</p>`;
+    const isImg = /^(png|jpe?g|gif|svg|webp)$/.test(extOf(d.path));
+    card.innerHTML = `<button class="btn ghost small backbtn" id="podback">${I.back}Späť</button><h2 class="ptitle">${esc(docName(d))}</h2><p class="hint">${esc(KIND_N[d.kind])}${d.kind === 'subor' ? ' ' + esc(extOf(d.path)) : ''} · ${sizeTxt(d.size || 0)}</p>
+      <div id="fview" style="margin-top:14px">${isImg ? '<p class="hint">Načítavam obrázok…</p>' : `<button class="btn primary" id="fOpen">${d.kind === 'pdf' ? 'Otvoriť PDF' : 'Stiahnuť súbor'}</button>`}</div>`;
+    ctx.innerHTML = ctxHead; bindCtxHead([]);
+    if (isImg) openFile(d.main).then(url => { const v = $('#fview', card); if (v) v.innerHTML = `<img src="${url}" alt="${esc(docName(d))}" style="max-width:100%;border-radius:8px">`; }).catch(() => {});
+    const fo = $('#fOpen', card); if (fo) fo.onclick = async () => { fo.disabled = true; try { if (d.kind === 'pdf'){ const url = await openFile(d.main); const w = window.open(url, '_blank'); if (!w){ fo.outerHTML = `<a class="btn primary" href="${url}" target="_blank" rel="noopener">Otvoriť PDF</a>`; } } else await openFile(d.main, true); } catch { toast('Súbor sa nepodarilo načítať.'); } fo.disabled = false; };
+    $('#toLib', tp).onclick = () => { ui.podDoc = null; ui.podMob = 'detail'; saveUi(); render(); };
+    const bk = $('#podback', card); if (bk) bk.onclick = () => { ui.podMob = 'list'; saveUi(); render(); };
+    return;
+  }
   const cached = docMem[d.path] && docMem[d.path].sha === d.sha;
   if (!cached){
     card.innerHTML = '<p class="hint">Načítavam dokument zo súkromného repozitára…</p>';
@@ -2727,42 +2969,38 @@ function renderPodklady(main){
   }
   const dir = d.path.split('/').slice(0, -1).join('/');
   const r = cached ? mdDoc(docMem[d.path].text, dir) : {html:'', heads:[]};
-  const dn = docNotes[d.path] || {};
   const dot = id => dn[id] ? `<span class="ndot ns-${esc(dn[id].stav || 'bez')}" title="${esc(dn[id].stav ? NOTE_ST[dn[id].stav] : 'Poznámka')}"></span>` : '';
-  $('#pl', tp).innerHTML = (mds.length > 1 ? `<select id="pdoc" aria-label="Dokument" style="margin-bottom:10px">${mds.map(x => `<option value="${esc(x.path)}" ${x.path === d.path ? 'selected' : ''}>${esc(docName(x))}</option>`).join('')}</select>` : '') +
-    `<ul class="toc">${r.heads.map(h => `<li class="tl${h.lvl}"><button data-go="${esc(h.id)}">${esc(h.text)}</button>${dot(h.id)}</li>`).join('')}</ul>`;
-  const pd = $('#pdoc', tp); if (pd) pd.onchange = e => { ui.podDoc = e.target.value; saveUi(); render(); };
-  card.innerHTML = cached ? `<button class="btn ghost small backbtn" id="podback">${I.back}Späť na obsah</button><div class="bodyread docread">${r.html}</div>` : card.innerHTML;
-  // poznámky pri kapitolách
-  card.querySelectorAll('[data-note]').forEach(el => {
-    const id = el.dataset.note, n = dn[id];
-    el.innerHTML = noteHtml(n) + `<button class="nbtn" data-ne="${esc(id)}">${n ? 'Upraviť poznámku' : '+ Moja poznámka'}</button>`;
-  });
+  $('#pl', tp).innerHTML = back + `<p class="hint" style="margin:0 0 6px">${esc(docName(d))}</p><ul class="toc">${r.heads.map(h => `<li class="tl${h.lvl}"><button data-go="${esc(h.id)}">${esc(h.text)}</button>${dot(h.id)}</li>`).join('')}</ul>${cached && !r.heads.length ? '<p class="none">Dokument nemá kapitoly (nadpisy ## alebo ###).</p>' : ''}`;
+  $('#toLib', tp).onclick = () => { ui.podDoc = null; ui.podEdit = false; ui.podMob = 'detail'; saveUi(); render(); };
+  if (cached && ui.podEdit){
+    card.innerHTML = `<button class="btn ghost small backbtn" id="podback">${I.back}Späť na obsah</button><h2 class="ptitle">Úprava: ${esc(docName(d))}</h2>
+      <p class="hint">Píš v jednoduchom formáte: nadpis kapitoly začni <b>##</b>, podkapitoly <b>###</b>, odrážky pomlčkou, tučné **takto**. Kapitoly sa ukážu v obsahu vľavo a môžeš si k nim písať poznámky.</p>
+      <textarea id="docText" class="bodyedit" style="min-height:60vh">${esc(docMem[d.path].text)}</textarea>
+      <div class="acts" style="margin-top:10px"><button class="btn ghost" id="edCancel">Zrušiť</button><button class="btn primary" id="edSave">Uložiť</button></div>`;
+    $('#edCancel', card).onclick = () => { ui.podEdit = false; saveUi(); render(); };
+    $('#edSave', card).onclick = async () => {
+      const text = $('#docText', card).value, b = $('#edSave', card); b.disabled = true; b.textContent = 'Ukladám…';
+      try { await ghCommitDirect([{path: d.path, text}], `Podklady: upravený ${docName(d)}`); await afterLibCommit({[d.path]: text}); ui.podEdit = false; saveUi(); render(); toast('Dokument je uložený.'); }
+      catch (e){ b.disabled = false; b.textContent = 'Uložiť'; toast('Uloženie zlyhalo: ' + (e.message || '')); }
+    };
+  } else card.innerHTML = cached ? `<button class="btn ghost small backbtn" id="podback">${I.back}Späť na obsah</button><div class="bodyread docread">${r.html}</div>` : card.innerHTML;
+  card.querySelectorAll('[data-note]').forEach(el => { const id = el.dataset.note, n = dn[id]; el.innerHTML = noteHtml(n) + `<button class="nbtn" data-ne="${esc(id)}">${n ? 'Upraviť poznámku' : '+ Moja poznámka'}</button>`; });
   card.querySelectorAll('[data-ne]').forEach(b => b.onclick = () => { const h = r.heads.find(x => x.id === b.dataset.ne); noteDialog(d.path, b.dataset.ne, h ? h.text : b.dataset.ne); });
   card.querySelectorAll('[data-anchor]').forEach(a => a.onclick = e => { e.preventDefault(); const t = card.querySelector(`#d-${CSS.escape(a.dataset.anchor)}`); if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); });
-  const goSec = id => { ui.podMob = 'detail'; saveUi(); main.querySelector('.cols').className = 'cols hascard'; const t = card.querySelector(`#d-${CSS.escape(id)}`); if (t) setTimeout(() => t.scrollIntoView({block:'start'}), 30); };
+  const goSec = id => { ui.podMob = 'detail'; ui.podEdit = false; saveUi(); if (!card.querySelector(`#d-${CSS.escape(id)}`)){ render(); } main.querySelector('.cols').className = 'cols hascard'; setTimeout(() => { const t = $('.card', main).querySelector(`#d-${CSS.escape(id)}`); if (t) t.scrollIntoView({block:'start'}); }, 30); };
   tp.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goSec(b.dataset.go));
   const bk = $('#podback', card); if (bk) bk.onclick = () => { ui.podMob = 'list'; saveUi(); render(); };
-  // pravý panel
-  const entries = Object.entries(dn), cnt = k => entries.filter(([, n]) => n.stav === k).length;
+  const entries = Object.entries(dn).filter(([k]) => k !== '_dok'), cnt = k => entries.filter(([, n]) => n.stav === k).length;
   const idx = k => r.heads.findIndex(h => h.id === k);
   const sorted = entries.slice().sort((a, b) => (idx(a[0]) < 0 ? 9999 : idx(a[0])) - (idx(b[0]) < 0 ? 9999 : idx(b[0])));
-  const pend = entries.filter(([, n]) => ['preberam', 'zjednodusene'].includes(n.stav) && !(n.zapracovane && n.zapracovane.length)).length;
-  ctx.innerHTML = `<section><h3>Dokument</h3><p style="margin:0 0 8px">${esc(docName(d))}</p>
-      ${pdf ? `<button class="btn" id="pdfBtn">${I.book}Otvoriť PDF (${sizeTxt(pdf.size)})</button><a id="pdfLink" class="btn primary" hidden target="_blank" rel="noopener">Otvoriť PDF</a>` : ''}
-      <p class="hint" style="margin-top:10px">Vidíš ho len ty: číta sa zo súkromného repozitára cez tvoj token.</p></section>
-    <section><h3>Moje poznámky</h3>${entries.length ? `<div class="pstats">${Object.keys(NOTE_ST).filter(k => cnt(k)).map(k => `<span><i class="ndot ns-${k}"></i>${NOTE_ST[k]} ${cnt(k)}</span>`).join('')}</div>
-      <ul class="nlist">${sorted.map(([k, n]) => `<li><span class="ndot ns-${esc(n.stav || 'bez')}"></span><button class="lnk" data-go="${esc(k)}">${esc(n.nadpis || k)}</button>${idx(k) < 0 ? '<span class="hint">(časť už v dokumente nie je)</span>' : ''}${n.zapracovane && n.zapracovane.length ? '<span class="hint">zapracované</span>' : ''}</li>`).join('')}</ul>` : '<p class="none">Zatiaľ žiadne. Pri kapitolách klikni „+ Moja poznámka“.</p>'}
+  const pend = Object.entries(dn).filter(([, n]) => ['preberam', 'zjednodusene'].includes(n.stav) && !(n.zapracovane && n.zapracovane.length)).length;
+  ctx.innerHTML = ctxHead + `<section><h3>Moje poznámky ku kapitolám</h3>${entries.length ? `<div class="pstats">${Object.keys(NOTE_ST).filter(k => cnt(k)).map(k => `<span><i class="ndot ns-${k}"></i>${NOTE_ST[k]} ${cnt(k)}</span>`).join('')}</div>
+      <ul class="nlist">${sorted.map(([k, n]) => `<li><span class="ndot ns-${esc(n.stav || 'bez')}"></span><button class="lnk" data-go="${esc(k)}">${esc(n.nadpis || k)}</button>${cached && idx(k) < 0 ? '<span class="hint">(časť už v dokumente nie je)</span>' : ''}${n.zapracovane && n.zapracovane.length ? '<span class="hint">zapracované</span>' : ''}</li>`).join('')}</ul>` : '<p class="none">Zatiaľ žiadne. Pri kapitolách klikni „+ Moja poznámka“.</p>'}
       <button class="btn ${pend ? 'primary' : ''}" id="zapBtn" style="margin-top:10px">${I.plan}Zapracovať do scenára${pend ? ` (${pend})` : ''}</button>
       <p class="hint">Agent prevezme do kariet len časti označené „Preberám“ alebo „Preberám zjednodušene“ a len keď mu to zadáš.</p></section>`;
+  bindCtxHead(r.heads);
   ctx.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goSec(b.dataset.go));
   $('#zapBtn', ctx).onclick = () => zapracujDialog(d.path, r.heads);
-  const pb2 = $('#pdfBtn', ctx);
-  if (pb2) pb2.onclick = async () => {
-    pb2.disabled = true; pb2.textContent = 'Načítavam PDF…';
-    try { const bytes = await blobBytes(pdf.sha); const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'})); const a = $('#pdfLink', ctx); a.href = url; a.hidden = false; pb2.hidden = true; const w = window.open(url, '_blank'); if (!w) toast('PDF je pripravené, klikni „Otvoriť PDF“.'); }
-    catch (e){ pb2.disabled = false; pb2.textContent = 'Otvoriť PDF'; toast('PDF sa nepodarilo načítať.'); }
-  };
 }
 function renderZosity(list, card, ctx){
   const zs = Object.values(zosity).sort((a, b) => String(b.upravene).localeCompare(String(a.upravene)));
@@ -2788,6 +3026,82 @@ function renderZosity(list, card, ctx){
   const bk = $('#podback', card); if (bk) bk.onclick = () => { ui.podMob = 'list'; saveUi(); render(); };
 }
 
+
+/* ============ Projekty (viac hier a aplikácií) ============ */
+const projLabel = p => p.nazov || p.repo || 'Bez názvu';
+function projectPicker(){
+  if (PJ.projekty.length < 2){ go('nastavenia'); setTimeout(() => { const el = $('#projPanel'); if (el) el.scrollIntoView({block:'start'}); }, 30); return; }
+  modal(`<h2>Projekty</h2><div class="pick">${PJ.projekty.map(p => `<button data-pj="${p.id}" ${p.id === PJ.aktivny ? 'aria-current="true"' : ''}><b>${esc(projLabel(p))}</b><span class="hint">${esc(WORDS[p.druh || 'hra'].druhN)}${p.id === PJ.aktivny ? ' · otvorený' : ''}</span></button>`).join('')}</div>
+    <div class="acts"><button class="btn ghost" data-m>Spravovať projekty</button><button class="btn" data-x>Zavrieť</button></div>`, (m, close) => {
+    m.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => { close(); switchProject(b.dataset.pj); });
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelector('[data-m]').onclick = () => { close(); go('nastavenia'); };
+  });
+}
+function renderProjectsPanel(el){
+  if (!el) return;
+  el.innerHTML = `<h2>Projekty</h2>
+    <p class="hint">Každá hra alebo aplikácia má vlastný súkromný repozitár. Projekty sa nemiešajú a agent v jednom projekte nevidí ostatné. Prepnúť ich môžeš aj kliknutím na názov vľavo hore.</p>
+    <ul class="plist">${PJ.projekty.map(p => `<li><div class="pnm"><b>${esc(projLabel(p))}</b><span class="hint">${esc(WORDS[p.druh || 'hra'].druhN)}${p.repo ? ' · ' + esc(p.repo) : ' · nepripojený'}</span></div>
+      ${p.id === PJ.aktivny ? '<span class="badge ok">otvorený</span>' : `<button class="btn small" data-po="${p.id}">Otvoriť</button><button class="btn ghost small danger" data-pd="${p.id}">Odstrániť z tohto zariadenia</button>`}</li>`).join('')}</ul>
+    <button class="btn" id="pAdd" style="margin-top:10px">${I.plus}Pridať projekt</button>`;
+  el.querySelectorAll('[data-po]').forEach(b => b.onclick = () => switchProject(b.dataset.po));
+  el.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => {
+    const p = PJ.projekty.find(x => x.id === b.dataset.pd);
+    confirmBox('Odstrániť projekt z tohto zariadenia?', `„${projLabel(p)}“ zmizne len z tohto prehliadača. Na GitHube ostane celý a kedykoľvek ho môžeš znova pridať. Neodoslané zmeny v ňom sa stratia.`, 'Odstrániť', () => {
+      PJ.projekty = PJ.projekty.filter(x => x.id !== p.id); savePJ();
+      [LS_KEY, LS_UI, LS_DOCS].forEach(k => { try { localStorage.removeItem(pKey(k, p.id)); } catch {} });
+      render();
+    });
+  });
+  $('#pAdd', el).onclick = addProjectDialog;
+}
+function addProjectDialog(){
+  const cur = activeP();
+  let druh = 'hra';
+  const prompt = () => {
+    const owner = $('#npOwner').value.trim() || 'tvoj-ucet', repo = $('#npRepo').value.trim() || 'novy-repozitar';
+    return `Odpovedaj po slovensky, stručne.
+Založ na GitHube nový súkromný repozitár „${owner}/${repo}“ (gh repo create ${owner}/${repo} --private) a naklonuj ho do otvoreného priečinka vedľa repozitára „${cur.repo || 'súčasného projektu'}“.
+Je to nový projekt pre Hernú mapu, druh: ${WORDS[druh].druhN.toLowerCase()}. Ako vzor použi repozitár „${cur.repo || 'súčasného projektu'}“: skopíruj z neho AGENTS.md, README.md a plan/POSTUP.md a uprav ich pre nový projekt. Vynechaj z nich názov a obsah pôvodného projektu.${druh === 'aplikacia' ? ' Ide o aplikáciu, nie hru: namiesto „hra“ píš „aplikácia“, namiesto „v hre“ „v aplikácii“ a vynechaj časti o Unity a 3D.' : ''} Karty, inbox, data, plan.json, podklady, poznámky ani hra.json nekopíruj.
+Commitni „#0001 Založenie projektu“ a pushni.
+Na konci mi pripomeň, že na GitHube musím k môjmu tokenu pridať prístup k novému repozitáru (Settings → Developer settings → Fine-grained tokens → môj token → Edit → Repository access).`;
+  };
+  modal(`<h2>Pridať projekt</h2>
+    <p class="hint">Nový projekt potrebuje vlastný súkromný repozitár na GitHube. Ak ho ešte nemáš, skopíruj prompt nižšie do Claude Code na PC. Repozitár založí a pripraví v ňom pravidlá pre agentov. Potom ho tu pripojíš.</p>
+    <label class="f">Druh</label><div class="seg" id="npDruh">${Object.keys(WORDS).map(k => `<button data-d="${k}" aria-pressed="${k === druh}">${WORDS[k].druhN}</button>`).join('')}</div>
+    <div class="grid2">
+      <div><label class="f" for="npOwner">Vlastník (GitHub účet)</label><input type="text" id="npOwner" value="${esc(cur.owner || '')}" autocomplete="off"></div>
+      <div><label class="f" for="npRepo">Repozitár</label><input type="text" id="npRepo" placeholder="napr. moja-appka-obsah" autocomplete="off"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="npTokSame" ${cur.token ? 'checked' : ''}> Použiť ten istý token ako v otvorenom projekte</label>
+    <div id="npTokWrap" ${cur.token ? 'hidden' : ''}><label class="f" for="npTok">Prístupový token</label><input type="password" id="npTok" placeholder="github_pat_…" autocomplete="off"></div>
+    <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Prompt na založenie repozitára (Claude Code, Sonnet, nízke úsilie)</summary><textarea readonly rows="8" id="npPrompt"></textarea><button class="btn small" id="npCopy">${I.copy}Kopírovať prompt</button></details>
+    <div class="err" id="npErr" hidden></div>
+    <div class="acts"><button class="btn ghost" data-x>Zrušiť</button><button class="btn primary" data-ok>Pridať a pripojiť</button></div>`, (m, close) => {
+    const upd = () => { m.querySelector('#npPrompt').value = prompt(); };
+    m.querySelectorAll('#npDruh [data-d]').forEach(b => b.onclick = () => { druh = b.dataset.d; m.querySelectorAll('#npDruh [data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); upd(); });
+    m.querySelector('#npOwner').oninput = upd; m.querySelector('#npRepo').oninput = upd; upd();
+    m.querySelector('#npTokSame').onchange = e => { m.querySelector('#npTokWrap').hidden = e.target.checked; };
+    m.querySelector('#npCopy').onclick = async () => { const ta = m.querySelector('#npPrompt'); try { await navigator.clipboard.writeText(ta.value); toast('Prompt je skopírovaný.'); } catch { ta.focus(); ta.select(); try { document.execCommand('copy'); } catch {} } };
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelector('[data-ok]').onclick = async () => {
+      const owner = m.querySelector('#npOwner').value.trim(), repo = m.querySelector('#npRepo').value.trim();
+      const token = m.querySelector('#npTokSame').checked ? cur.token : m.querySelector('#npTok').value.trim();
+      const e = m.querySelector('#npErr');
+      if (!owner || !repo || !token){ e.hidden = false; e.textContent = 'Vyplň vlastníka, repozitár aj token.'; return; }
+      if (PJ.projekty.some(p => p.owner === owner && p.repo === repo)){ e.hidden = false; e.textContent = 'Tento repozitár už v zozname projektov je.'; return; }
+      const nums = PJ.projekty.map(p => +String(p.id).replace(/\D/g, '') || 0);
+      const id = 'p' + (Math.max(0, ...nums) + 1);
+      PJ.projekty.push({id, owner, repo, branch:'main', token, nazov:'', druh}); savePJ();
+      close();
+      await switchProject(id);
+      if (gh.ok() && !syncState.err && !D.files[GAME_FILE]){ writeProj({druh, skryte: druh === 'aplikacia' ? ['pravidla'] : undefined}); render(); }
+      if (syncState.err) toast('Projekt je pridaný, ale pripojenie zlyhalo. Pozri Nastavenia.');
+      else toast('Projekt je pridaný a pripojený.');
+    };
+  });
+}
 /* ============ štart ============ */
 loadAll();
 render();
