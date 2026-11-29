@@ -299,6 +299,76 @@ details.etapa .en{font-weight:600}
 .settings h2{font-family:var(--font-text);font-weight:500;font-size:21px;margin:0 0 4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 
+/* plán vývoja */
+.ptitle{font-family:var(--font-text);font-size:25px;font-weight:500;line-height:1.25;margin:2px 0 0}
+.pgroup+.pgroup{margin-top:14px}
+.pgh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink-3);margin:0 0 6px}
+.stn.sm{width:20px;height:20px;font-size:11.5px}
+.prow .pn{width:18px;text-align:right;color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums;flex:none}
+.bs{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;background:var(--s-napad);box-sizing:border-box}
+.bs-navrh{background:transparent;border:2px solid var(--s-navrh)} .bs-schvalene{background:var(--s-navrh)} .bs-zmeneny{background:var(--warn-ink)} .bs-vyvoj{background:#b98ad6} .bs-na_overenie{background:var(--s-zmr)} .bs-hotove{background:var(--s-rozh)} .bs-odlozene{background:transparent;border:2px dashed var(--s-napad)} .bs-zahodene{background:var(--s-zah)}
+.bst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:6px;padding:1px 8px;border:1px solid var(--glass-line);background:var(--field)}
+.tag{font-size:12.5px;border-radius:6px;padding:1px 8px;background:var(--field);border:1px solid var(--glass-line);color:var(--ink-2)}
+.tag.ok{color:var(--s-rozh)} .tag.wait{color:var(--warn-ink)}
+.prow .pw{color:var(--warn-ink);display:grid;flex:none} .prow .pw svg{width:14px;height:14px}
+.pchg{color:var(--brass);font-weight:700;flex:none}
+.pacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+.pacts .spacer{flex:1}
+.pstats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;font-size:13px;color:var(--ink-2)} .pstats span{display:flex;align-items:center;gap:6px}
+.psec{margin-top:18px} .psec h3{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:0 0 8px} .psec .vitem{margin-bottom:6px} .psec .vitem .hint{white-space:nowrap}
+.pd{font-size:11px;font-weight:600;border-radius:5px;padding:0 6px;white-space:nowrap;flex:none;background:var(--field);border:1px solid var(--glass-line);color:var(--ink-2)}
+.pd-rozpor,.pd-riziko{color:var(--bad-ink)} .pd-rozhodnutie{color:var(--warn-ink)} .pd-vazba{color:var(--s-zmr)}
+.prrow{gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.lead{font-family:var(--font-text);font-size:17px;line-height:1.55;margin:0}
+.lnk{border:none;background:none;padding:0;color:var(--ink);text-align:left;font-weight:500} .lnk:hover{color:var(--brass)}
+label.chk{display:flex;gap:6px;align-items:center;margin-top:12px;cursor:pointer}
+label.chk input{width:auto}
+/* podklady */
+.docread{max-width:80ch}
+.docread .dh{color:var(--ink);letter-spacing:0}
+.docread hr + .dh2{border-top:none;padding-top:0}
+.btn[hidden]{display:none}
+.docread .dh{scroll-margin-top:10px}
+.docread h2.dh1{font-size:25px;margin-top:.2em}
+.docread h3.dh2{font-size:21px;margin-top:1.6em;padding-top:.6em;border-top:1px solid var(--glass-line)}
+.docread h4.dh3{font-size:17.5px;margin-top:1.3em}
+.docread h5.dh4{font-size:16px}
+.docread code{font-size:.86em;background:var(--field);border:1px solid var(--glass-line);border-radius:5px;padding:0 4px;word-break:break-word}
+.docread pre{background:var(--field);border:1px solid var(--glass-line);border-radius:8px;padding:10px 12px;overflow:auto;font-size:13px}
+.docread pre code{border:none;padding:0;background:none}
+.docread blockquote{margin:.7em 0;padding:4px 14px;border-left:3px solid var(--brass);color:var(--ink-2)}
+.docread hr{border:none;border-top:1px solid var(--glass-line);margin:1.2em 0}
+.docread a{color:var(--brass)}
+.dtable{overflow:auto;margin:.8em 0;border:1px solid var(--glass-line);border-radius:8px}
+.dtable table{border-collapse:collapse;font-family:var(--font-ui);font-size:13.5px;line-height:1.45;width:100%}
+.dtable th,.dtable td{padding:6px 9px;border-bottom:1px solid var(--glass-line);text-align:left;vertical-align:top}
+.dtable th{background:var(--field);font-weight:600;position:sticky;top:0}
+.dtable tr:last-child td{border-bottom:none}
+.dnote{font-family:var(--font-ui);margin:4px 0 6px}
+.nbtn{border:none;background:none;padding:2px 0;color:var(--ink-3);font-size:12.5px;cursor:pointer}
+.nbtn:hover{color:var(--brass)}
+.nbox{border:1px solid var(--glass-line);border-left:3px solid var(--ink-3);background:var(--field);border-radius:8px;padding:8px 12px;margin:4px 0;font-size:14px;line-height:1.55}
+.nbox .ntx p{margin:.3em 0}
+.nst{display:inline-block;font-size:12px;font-weight:600;margin-bottom:2px}
+.nzap{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.ns-preberam{border-left-color:var(--s-rozh)} .ns-preberam .nst{color:var(--s-rozh)}
+.ns-zjednodusene{border-left-color:var(--s-navrh)} .ns-zjednodusene .nst{color:var(--s-navrh)}
+.ns-neskor{border-left-color:var(--s-napad)} .ns-neskor .nst{color:var(--ink-2)}
+.ns-nepreberam{border-left-color:var(--s-zah)} .ns-nepreberam .nst{color:var(--bad-ink)}
+.ndot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:var(--ink-3)}
+.ndot.ns-preberam{background:var(--s-rozh)} .ndot.ns-zjednodusene{background:var(--s-navrh)} .ndot.ns-neskor{background:var(--s-napad)} .ndot.ns-nepreberam{background:var(--s-zah)}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{display:flex;align-items:center;gap:6px}
+.toc button{border:none;background:none;text-align:left;padding:4px 6px;border-radius:6px;color:var(--ink);font-size:13.5px;flex:1;line-height:1.35}
+.toc button:hover{background:var(--field)}
+.toc .tl2 button{font-weight:600;margin-top:6px}
+.toc .tl3 button{padding-left:16px;color:var(--ink-2)}
+.nlist{list-style:none;margin:8px 0 0;padding:0}
+.nlist li{display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}
+.wrapseg{flex-wrap:wrap;width:100%}
+.wrapseg button{flex:1 1 auto}
+.zlist{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;max-height:160px;overflow:auto}
 .mobnav{display:none}
 .backbtn{display:none}
 
@@ -364,6 +434,9 @@ const I = {
   rules:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 7.2l2.6 8.4M15.7 7.2l-2.6 8.4M8.5 6h7"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h10l-1.8 3L15 10H5"/><path d="M9 15h6a3 3 0 0 1 0 6h-3"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7h7"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
 };
 
@@ -384,6 +457,9 @@ const LS_KEY = 'hernaMapa.data.v1', LS_CFG = 'hernaMapa.cfg.v1', LS_UI = 'hernaM
 const PFX = 'SCN-';
 const VO_HRE = {rozpracovane:'Vo vývoji', na_overenie:'Na overenie', hotove:'Hotové'};
 const GAME_FILE = 'hra.json'; // názov hry je len v súkromnom repozitári, nie v kóde aplikácie
+// plán vývoja: plan.json píše agent, rozhodnutia.json autor (táto aplikácia), vyvoj.json agenti hry; index scenára generuje aplikácia
+const PLAN_FILE = 'plan/plan.json', PLAN_ROZ = 'plan/rozhodnutia.json', PLAN_VYV = 'plan/vyvoj.json', INDEX_FILE = 'index/SCENAR.md';
+const PLAN_FILES = [PLAN_FILE, PLAN_ROZ, PLAN_VYV, INDEX_FILE];
 let gameName = '';
 
 /* ============ pomocné ============ */
@@ -478,6 +554,7 @@ function loadAll(){
   try { cfg = JSON.parse(localStorage.getItem(LS_CFG) || '{}'); } catch {}
   try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(LS_UI) || '{}')); } catch {}
   rebuild();
+  if (Object.keys(cards).length) refreshIndex();
 }
 function rebuild(){
   cards = {}; notes = {}; types = {}; recs = {}; vpl = {}; pst = {}; druhy = {};
@@ -491,6 +568,7 @@ function rebuild(){
   gameName = ''; etapy = [];
   if (D.files['etapy.json']) { try { const e = JSON.parse(D.files['etapy.json'].text).etapy; if (Array.isArray(e)) etapy = e.filter(x => x && x.id); } catch {} }
   if (D.files[GAME_FILE]) { try { gameName = String(JSON.parse(D.files[GAME_FILE].text).nazov || '').trim(); } catch {} }
+  loadPlan(); loadNotes();
   document.title = gameName ? `Herná mapa · ${gameName}` : 'Herná mapa';
   if (ui.sel && !cards[ui.sel]) ui.sel = null;
 }
@@ -513,7 +591,7 @@ function removeFile(path){
   if (f.base && !D.deleted.includes(path)) D.deleted.push(path);
   saveLocal(); scheduleSync();
 }
-function saveCard(c){ c.upravene = nowIso(); cards[c.id] = c; writeFile(cardPath(c.id), serCard(c)); }
+function saveCard(c){ c.upravene = nowIso(); cards[c.id] = c; writeFile(cardPath(c.id), serCard(c)); refreshIndex(); }
 function saveNote(n){ notes[n.id] = n; writeFile(notePath(n.id), serNote(n)); }
 
 /* ============ dotazy nad kartami ============ */
@@ -626,7 +704,7 @@ const gh = {
   },
 };
 const branch = () => cfg.branch || 'main';
-const tracked = p => p === GAME_FILE || p === 'etapy.json' || ((p.startsWith('karty/') || p.startsWith('inbox/')) && p.endsWith('.md')) || (p.startsWith('data/') && p.endsWith('.json'));
+const tracked = p => p === GAME_FILE || p === 'etapy.json' || PLAN_FILES.includes(p) || p === 'poznamky/podklady.json' || /^poznamky\/zosity\/Z-\d+\.md$/.test(p) ||((p.startsWith('karty/') || p.startsWith('inbox/')) && p.endsWith('.md')) || (p.startsWith('data/') && p.endsWith('.json'));
 
 let syncState = {busy:false, err:null, again:false};
 const scheduleSync = debounce(() => sync(), 4000);
@@ -649,6 +727,7 @@ async function sync(waitFlag){
       if (headSha !== D.head || D.dirty.length || D.deleted.length || !D.lastSync){
         const tree = await gh.req('GET', `/git/trees/${commit.tree.sha}?recursive=1`);
         tree.tree.filter(t => t.type === 'blob' && tracked(t.path)).forEach(t => remote[t.path] = t.sha);
+        { const pk = {}; tree.tree.filter(t => t.type === 'blob' && isPodklad(t.path)).forEach(t => pk[t.path] = {sha: t.sha, size: t.size || 0}); D.podklady = pk; }
         await pull(remote);
       }
       const conflictPaths = new Set(D.conflicts.map(c => c.path));
@@ -660,7 +739,7 @@ async function sync(waitFlag){
       if (!entries.length){ D.deleted = D.deleted.filter(p => !del.includes(p)); D.head = headSha; break; }
       const newTree = await gh.req('POST', '/git/trees', {base_tree: commit.tree.sha, tree: entries});
       const all = push.concat(del);
-      const names = [...new Set(all.map(p => p === GAME_FILE ? 'názov hry' : p === 'etapy.json' ? 'etapy' : p.startsWith('inbox/') ? null : p.startsWith('data/schema/') ? 'typ ' + p.split('/').pop().replace(/\.json$/,'') : p.split('/').pop().replace(/\.(md|json)$/,'')).filter(Boolean))];
+      const names = [...new Set(all.map(p => p === GAME_FILE ? 'názov hry' : p === 'etapy.json' ? 'etapy' : p === PLAN_ROZ ? 'rozhodnutia k plánu' : p === INDEX_FILE ? (all.length === 1 ? 'index scenára' : null) : p.startsWith('plan/') ? 'plán' : p.startsWith('poznamky/') ? 'moje poznámky' : p.startsWith('inbox/') ? null :p.startsWith('data/schema/') ? 'typ ' + p.split('/').pop().replace(/\.json$/,'') : p.split('/').pop().replace(/\.(md|json)$/,'')).filter(Boolean))];
       const nIn = all.filter(p => p.startsWith('inbox/')).length;
       let msg = 'Herná mapa: ' + [names.length ? names.slice(0,6).join(', ') + (names.length > 6 ? ` a ďalšie (${names.length - 6})` : '') : '', nIn ? `inbox (${nIn})` : ''].filter(Boolean).join(' · ');
       if (cfg.device) msg += ` [${cfg.device}]`;
@@ -698,6 +777,8 @@ async function pull(remote){
       // lokálne zmazané; ak sa medzitým zmenilo na GitHube, je to konflikt
       continue;
     }
+    // index je odvodený z kariet: platí ten, ktorý vygenerujeme z aktuálnych kariet, konflikt nevzniká
+    if (p === INDEX_FILE && f && dirty.has(p)){ f.base = sha; continue; }
     const text = await gh.blob(sha);
     if (f && dirty.has(p)){
       if (f.text === text){ f.base = sha; D.dirty = D.dirty.filter(x => x !== p); continue; }
@@ -714,7 +795,7 @@ async function pull(remote){
     }
   }
   D.deleted = D.deleted.filter(p => p in remote);
-  if (changed){ rebuild(); safeRender(); }
+  if (changed){ rebuild(); refreshIndex(); safeRender(); }
   if (D.conflicts.length) renderSync();
 }
 // keď práve píšeš, prekreslenie počká, kým opustíš pole (aby sa nestratil kurzor)
@@ -751,7 +832,7 @@ function deleteCard(id){
   if (children(id).length){ toast('Najprv presuň alebo zmaž podkarty.'); return; }
   const refs = backlinks(id).length;
   confirmBox('Zmazať kartu?', `Karta „${c.nazov || id}“ sa natrvalo odstráni${refs ? ` a ${refs} ${refs === 1 ? 'odkaz na ňu prestane' : 'odkazov na ňu prestane'} fungovať` : ''}. Ak ju chceš len odložiť, nastav jej stav Zahodené. Na GitHube ostane v histórii.`, 'Zmazať kartu', () => {
-    delete cards[id]; removeFile(cardPath(id)); ui.sel = c.rodic && cards[c.rodic] ? c.rodic : null; saveUi(); render();
+    delete cards[id]; removeFile(cardPath(id)); refreshIndex(); ui.sel =c.rodic && cards[c.rodic] ? c.rodic : null; saveUi(); render();
   });
 }
 function moveCard(id, dir){
@@ -874,19 +955,27 @@ function openSearch(){
 }
 function showConflicts(){
   if (!D.conflicts.length) return;
+  const what = p => p === GAME_FILE ? 'Názov hry' : p === 'etapy.json' ? 'Etapy vývoja' : p === PLAN_ROZ ? 'Tvoje rozhodnutia k plánu vývoja' : p === NOTES_FILE ? 'Tvoje poznámky k podkladom' : p.startsWith('poznamky/zosity/') ? 'Tvoj zošit' : p.startsWith('inbox/') ? 'Nápad v Inboxe' : null;
+  const shortV = t => { let s = t; try { const o = JSON.parse(t); s = o.nazov !== undefined ? o.nazov : t; } catch {} s = String(s).replace(/\s+/g, ' ').trim(); return s.length > 90 ? s.slice(0, 90) + '…' : s; };
   const rows = D.conflicts.map(c => {
-    const mine = D.files[c.path] ? parseCard(D.files[c.path].text) : null, theirs = c.path.startsWith('karty/') ? parseCard(c.theirs) : null;
-    const name = theirs ? `${theirs.id} ${theirs.nazov}` : c.path;
-    return `<div style="border-top:1px solid var(--glass-line);padding:10px 0"><b>${esc(name)}</b><p class="hint" style="margin:4px 0 8px">Na tomto zariadení: upravené ${esc(kedy(mine && mine.upravene))}. Na GitHube: upravené ${esc(kedy(theirs && theirs.upravene))}.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-k="mine" data-p="${esc(c.path)}">Ponechať verziu z tohto zariadenia</button><button class="btn small" data-k="theirs" data-p="${esc(c.path)}">Prevziať verziu z GitHubu</button></div></div>`;
+    const isCard = c.path.startsWith('karty/');
+    const mine = isCard && D.files[c.path] ? parseCard(D.files[c.path].text) : null, theirs = isCard ? parseCard(c.theirs) : null;
+    const name = theirs ? `${theirs.id} ${theirs.nazov}` : what(c.path) || label(c.path.split('/').pop().replace(/\.(md|json)$/, ''));
+    let info;
+    if (isCard){ const a = kedy(mine && mine.upravene), b = kedy(theirs && theirs.upravene); info = a && b ? `Na tomto zariadení upravené ${a}, na GitHube ${b}.` : 'Zmenila sa na tomto zariadení aj na GitHube.'; }
+    else if (c.path === GAME_FILE) info = `Na tomto zariadení: „${shortV(D.files[c.path] ? D.files[c.path].text : '')}“. Na GitHube: „${shortV(c.theirs)}“.`;
+    else info = 'Zmenilo sa to na tomto zariadení aj na GitHube.';
+    return `<div style="border-top:1px solid var(--glass-line);padding:10px 0"><b>${esc(name)}</b><p class="hint" style="margin:4px 0 8px">${esc(info)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-k="mine" data-p="${esc(c.path)}">Ponechať verziu z tohto zariadenia</button><button class="btn small" data-k="theirs" data-p="${esc(c.path)}">Prevziať verziu z GitHubu</button></div></div>`;
   }).join('');
-  modal(`<h2>Karta sa zmenila na dvoch miestach</h2><p class="hint">Kým si ju upravoval tu, niekto ju zmenil aj inde (napríklad na inom zariadení alebo agent). Vyber, ktorá verzia platí. Tá druhá ostane v histórii na GitHube.</p>${rows}<div class="acts"><button class="btn ghost" data-x>Neskôr</button></div>`, (m, close) => {
+  const allCards = D.conflicts.every(c => c.path.startsWith('karty/'));
+  modal(`<h2>${allCards ? 'Karta sa zmenila na dvoch miestach' : 'Zmena na dvoch miestach'}</h2><p class="hint">Kým si to upravoval tu, niekto to zmenil aj inde (napríklad na inom zariadení alebo agent). Vyber, ktorá verzia platí. Tá druhá ostane v histórii na GitHube.</p>${rows}<div class="acts"><button class="btn ghost" data-x>Neskôr</button></div>`, (m, close) => {
     m.querySelector('[data-x]').onclick = close;
     m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { resolveConflict(b.dataset.p, b.dataset.k); close(); if (D.conflicts.length) showConflicts(); });
   });
 }
 
 /* ============ navigácia ============ */
-function go(view){ if (view === 'svet' && ui.view === 'svet'){ ui.svetMob = 'typy'; ui.svetRec = null; } if (view === 'pravidla' && ui.view === 'pravidla') ui.pravMob = 'list'; ui.view = view; if (view !== 'scenar') ui.mobileCard = false; saveUi(); render(); window.scrollTo(0,0); }
+function go(view){ if (view === 'svet' && ui.view === 'svet'){ ui.svetMob = 'typy'; ui.svetRec = null; } if (view === 'pravidla' && ui.view === 'pravidla') ui.pravMob = 'list'; if (view === 'plan' && ui.view === 'plan') ui.planMob = 'list'; if (view === 'podklady' && ui.view === 'podklady') ui.podMob = 'list'; ui.view = view; if (view !== 'scenar') ui.mobileCard = false; saveUi(); render(); window.scrollTo(0,0); }
 function openRef(id){ id = String(id); if (cards[id]) openCard(id); else if (recs[id]) openRec(id); else if (id.startsWith('typ:')) openType(id.slice(4));
   else if (pst[id]){ ui.view = 'pravidla'; ui.pravTab = 'postupy'; ui.pstSel = id; ui.druhSel = null; ui.pravMob = 'detail'; saveUi(); render(); }
   else if (vpl[id]){ ui.view = 'pravidla'; ui.pravTab = 'vplyvy'; ui.vplSel = id; ui.vplNode = vpl[id].z; ui.pravMob = 'detail'; saveUi(); render(); }
@@ -894,6 +983,8 @@ function openRef(id){ id = String(id); if (cards[id]) openCard(id); else if (rec
 function openCard(id){ if (!cards[id]) return; ui.sel = id; ui.view = 'scenar'; ui.mobileCard = true; ancestors(id).forEach(a => ui.closed = ui.closed.filter(x => x !== a.id)); saveUi(); render(); window.scrollTo(0,0); }
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'); if (o && !o.closest('.ac') && !e.target.closest('.chipx')){ e.preventDefault(); openRef(o.dataset.open); }
+  const gp = e.target.closest('[data-gopb],[data-gopp],[data-goplan]');
+  if (gp){ e.preventDefault(); if (gp.dataset.goplan) goPlan(gp.dataset.goplan); else if (gp.dataset.gopb) goPlan('balicky', gp.dataset.gopb); else goPlan('pripomienky', gp.dataset.gopp); }
 });
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); if (!$('.scrim')) openSearch(); }
@@ -923,7 +1014,7 @@ function render(){
   <header class="top glass">
     <div class="brand"><b>Herná mapa</b><span>${esc(gameName || 'scenár a pravidlá')}</span></div>
     <nav class="views" aria-label="Časti">
-      ${vb('prehlad', I.over, 'Prehľad')}${vb('scenar', I.tree, 'Scenár')}${vb('svet', I.world, 'Svet')}${vb('pravidla', I.rules, 'Pravidlá')}${vb('inbox', I.inbox, 'Inbox', nInbox ? ` <span class="count">${nInbox}</span>` : '')}
+      ${vb('prehlad', I.over, 'Prehľad')}${vb('scenar', I.tree, 'Scenár')}${vb('svet', I.world, 'Svet')}${vb('pravidla', I.rules, 'Pravidlá')}${vb('plan', I.plan, 'Plán vývoja', planBadge())}${vb('podklady', I.book, 'Podklady')}${vb('inbox', I.inbox, 'Inbox', nInbox ? ` <span class="count">${nInbox}</span>` : '')}
     </nav>
     <span class="spacer"></span>
     <button class="searchbtn" id="openSearch">${I.search}<span>Hľadať</span><kbd>Ctrl K</kbd></button>
@@ -937,6 +1028,8 @@ function render(){
     <button data-view="scenar" ${ui.view === 'scenar' ? 'aria-current="page"' : ''}>${I.tree}Scenár</button>
     <button data-view="svet" ${ui.view === 'svet' ? 'aria-current="page"' : ''}>${I.world}Svet</button>
     <button data-view="pravidla" ${ui.view === 'pravidla' ? 'aria-current="page"' : ''}>${I.rules}Pravidlá</button>
+    <button data-view="plan" ${ui.view === 'plan' ? 'aria-current="page"' : ''}>${I.plan}Plán</button>
+    <button data-view="podklady" ${ui.view === 'podklady' ? 'aria-current="page"' : ''}>${I.book}Podklady</button>
     <button data-view="inbox" ${ui.view === 'inbox' ? 'aria-current="page"' : ''}>${I.inbox}Inbox${nInbox ? ` (${nInbox})` : ''}</button>
     <button id="mSearch">${I.search}Hľadať</button>
   </nav>`;
@@ -951,6 +1044,8 @@ function render(){
   else if (ui.view === 'nastavenia') renderSettings(main);
   else if (ui.view === 'svet') renderSvet(main);
   else if (ui.view === 'pravidla') renderPravidla(main);
+  else if (ui.view === 'plan') renderPlan(main);
+  else if (ui.view === 'podklady') renderPodklady(main);
   else renderScenar(main);
 }
 
@@ -1107,6 +1202,7 @@ function renderContext(el, c){
     <section><h3>Komplikácie</h3>
       ${issues.map(x => `<div class="issue ${x.level}">${ic(x.level)}<div>${x.html}</div></div>`).join('') || '<p class="none">Žiadne. Karta je v poriadku.</p>'}
     </section>
+    ${planCardHtml(c.id)}
     ${c.rozmrazenia && c.rozmrazenia.length ? `<section><h3>Rozmrazenia</h3>${c.rozmrazenia.map(r => `<p class="none" style="margin:4px 0">${esc(r)}</p>`).join('')}</section>` : ''}`;
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { c.vztahy.splice(+b.dataset.rm, 1); saveCard(c); renderContext(el, c); });
   const ra = $('#relAdd', el);
@@ -1169,7 +1265,7 @@ function renderOverview(main){
   setTimeout(() => main.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { ui.view = 'pravidla'; ui.pravTab = b.dataset.pr; ui.pravMob = 'list'; saveUi(); render(); }), 0);
   main.innerHTML = `<div class="ov">
     ${overviewProgress()}
-    <div class="pane glass">${Object.keys(vpl).length || Object.keys(pst).length ? `<section><h3>Pravidlá</h3><div class="branch"><button data-pr="vplyvy">Vplyvy</button><span class="hint">${vplLoops().length} slučiek${vplList().filter(v => !v.hra).length ? ` · ${vplList().filter(v => !v.hra).length} zatiaľ nie v hre` : ''}</span><span class="n">${vplList().length}</span></div><div class="branch"><button data-pr="postupy">Postupy</button><span class="hint">${druhList().filter(d => !d.hra).length ? `${druhList().filter(d => !d.hra).length} druhov krokov hra ešte nevie` : 'všetky druhy krokov sú v hre'}</span><span class="n">${pstList().length}</span></div></section>` : ''}${typesSorted().length ? `<section><h3>Svet</h3>${typesSorted().map(t => { const n = recsOf(t.id).length; const bad = issues.filter(i => i.level !== 'info' && ((recs[i.card] && recs[i.card]._typ === t.id) || i.card === 'typ:' + t.id)).length; const rv = recsOf(t.id).filter(naKontrolu).length; return `<div class="branch"><button data-open="typ:${t.id}">${esc(t.mnozne || t.nazov)}</button><span class="hint">${t.polia.length} polí${rv ? ` · <span style="color:var(--s-zmr)">${rv} na kontrolu</span>` : ''}${bad ? ` · <span style="color:var(--warn-ink)">${bad} komplikácií</span>` : ''}${t.hra ? ' · v hre' : ''}</span><span class="n">${n}</span></div>`; }).join('')}</section>` : ''}<section><h3>Stav návrhu kariet</h3>${ledger(all)}<div class="legend">${STAVY.map(s => `<span><i class="dot ${s.k}"></i>${s.n} ${cnt(s.k)}</span>`).join('')}</div><p class="hint" style="margin:8px 0 0">Spolu ${all.length} kariet, ${issues.filter(i => i.level !== 'info').length} komplikácií na ${nIssueCards} kartách, ${qs.length} otvorených otázok.${Object.values(recs).filter(naKontrolu).length ? ` <span style="color:var(--s-zmr)">${Object.values(recs).filter(naKontrolu).length} záznamov vo Svete čaká na tvoju kontrolu.</span>` : ''}</p></section>
+    <div class="pane glass">${planOverviewHtml()}${Object.keys(vpl).length || Object.keys(pst).length ? `<section><h3>Pravidlá</h3><div class="branch"><button data-pr="vplyvy">Vplyvy</button><span class="hint">${vplLoops().length} slučiek${vplList().filter(v => !v.hra).length ? ` · ${vplList().filter(v => !v.hra).length} zatiaľ nie v hre` : ''}</span><span class="n">${vplList().length}</span></div><div class="branch"><button data-pr="postupy">Postupy</button><span class="hint">${druhList().filter(d => !d.hra).length ? `${druhList().filter(d => !d.hra).length} druhov krokov hra ešte nevie` : 'všetky druhy krokov sú v hre'}</span><span class="n">${pstList().length}</span></div></section>` : ''}${typesSorted().length ? `<section><h3>Svet</h3>${typesSorted().map(t => { const n = recsOf(t.id).length; const bad = issues.filter(i => i.level !== 'info' && ((recs[i.card] && recs[i.card]._typ === t.id) || i.card === 'typ:' + t.id)).length; const rv = recsOf(t.id).filter(naKontrolu).length; return `<div class="branch"><button data-open="typ:${t.id}">${esc(t.mnozne || t.nazov)}</button><span class="hint">${t.polia.length} polí${rv ? ` · <span style="color:var(--s-zmr)">${rv} na kontrolu</span>` : ''}${bad ? ` · <span style="color:var(--warn-ink)">${bad} komplikácií</span>` : ''}${t.hra ? ' · v hre' : ''}</span><span class="n">${n}</span></div>`; }).join('')}</section>` : ''}<section><h3>Stav návrhu kariet</h3>${ledger(all)}<div class="legend">${STAVY.map(s => `<span><i class="dot ${s.k}"></i>${s.n} ${cnt(s.k)}</span>`).join('')}</div><p class="hint" style="margin:8px 0 0">Spolu ${all.length} kariet, ${issues.filter(i => i.level !== 'info').length} komplikácií na ${nIssueCards} kartách, ${qs.length} otvorených otázok.${Object.values(recs).filter(naKontrolu).length ? ` <span style="color:var(--s-zmr)">${Object.values(recs).filter(naKontrolu).length} záznamov vo Svete čaká na tvoju kontrolu.</span>` : ''}</p></section>
     <section><h3>Komplikácie (${issues.length})</h3>
       ${issues.slice(0, 40).map(x => `<div class="issue ${x.level}">${x.level === 'info' ? I.info : I.warn}<div><span class="chip" data-open="${x.card}">${esc(label(x.card))}</span> ${x.html}</div></div>`).join('') || '<p class="none">Žiadne. Mapa je zatiaľ bez rozporov.</p>'}
     </section></div>
@@ -1248,10 +1344,10 @@ function renderSettings(main){
     <div class="pane glass"><h2>Ukladanie na GitHub</h2>
       <p class="hint">Obsah mapy sa ukladá do tvojho súkromného repozitára. Každá karta je jeden súbor, takže ho prečítajú aj Claude a Codex. Token zostáva len v tomto prehliadači.</p>
       <div class="grid2">
-        <div><label class="f" for="sOwner">Vlastník (GitHub účet)</label><input type="text" id="sOwner" value="${esc(cfg.owner||'')}" placeholder="názov tvojho účtu" autocomplete="off"></div>
-        <div><label class="f" for="sRepo">Repozitár s obsahom</label><input type="text" id="sRepo" value="${esc(cfg.repo||'')}" placeholder="súkromný repozitár s obsahom" autocomplete="off"></div>
+        <div><label class="f" for="sOwner">Vlastník (GitHub účet)</label><input type="text" id="sOwner" value="${esc(cfg.owner||'')}" placeholder="napr. jannovak" autocomplete="off"></div>
+        <div><label class="f" for="sRepo">Repozitár s obsahom</label><input type="text" id="sRepo" value="${esc(cfg.repo||'')}" placeholder="napr. moja-hra-obsah" autocomplete="off"><p class="hint" style="margin:4px 0 0">Presný názov repozitára tak, ako je na GitHube.</p></div>
         <div><label class="f" for="sBranch">Vetva</label><input type="text" id="sBranch" value="${esc(cfg.branch||'main')}" autocomplete="off"></div>
-        <div><label class="f" for="sDev">Názov tohto zariadenia</label><input type="text" id="sDev" value="${esc(cfg.device||'')}" placeholder="PC, iPad, mobil" autocomplete="off"></div>
+        <div><label class="f" for="sDev">Názov tohto zariadenia</label><input type="text" id="sDev" value="${esc(cfg.device||'')}" placeholder="napr. PC, iPad, mobil" autocomplete="off"></div>
       </div>
       <label class="f" for="sTok">Prístupový token</label>
       <input type="password" id="sTok" value="${esc(cfg.token||'')}" placeholder="github_pat_…" autocomplete="off">
@@ -1291,7 +1387,7 @@ function renderSettings(main){
     else toast('Pripojené. Mapa sa ukladá na GitHub.');
   };
   const now = $('#sNow'); if (now) now.onclick = () => sync();
-  const off = $('#sOff'); if (off) off.onclick = () => confirmBox('Odpojiť toto zariadenie?', 'Token sa z tohto prehliadača vymaže. Karty ostanú na GitHube aj tu. Neodoslané zmeny sa odošlú až po opätovnom pripojení.', 'Odpojiť', () => { cfg = {owner:cfg.owner, repo:cfg.repo, branch:cfg.branch, device:cfg.device}; saveCfg(); render(); });
+  const off = $('#sOff'); if (off) off.onclick = () => confirmBox('Odpojiť toto zariadenie?', 'Token sa z tohto prehliadača vymaže. Karty ostanú na GitHube aj tu. Neodoslané zmeny sa odošlú až po opätovnom pripojení.', 'Odpojiť', () => { cfg = {owner:cfg.owner, repo:cfg.repo, branch:cfg.branch, device:cfg.device}; saveCfg(); docMem = {}; try { localStorage.removeItem(LS_DOCS); } catch {} D.podklady = null; saveLocal(); render(); });
   $('#bExp').onclick = () => {
     const blob = new Blob([JSON.stringify({format:'herna-mapa', verzia:1, ulozene:nowIso(), subory:Object.fromEntries(Object.entries(D.files).map(([p, f]) => [p, f.text]))}, null, 1)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `herna-mapa-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -2066,7 +2162,7 @@ function pokrok(c){
   if (RANK[c.stav] >= 2) return 'vymyslene';
   return 'nevymyslene';
 }
-const saveEtapy = () => writeFile(ETAPY_FILE, JSON.stringify({etapy}, null, 2) + '\n');
+const saveEtapy = () => { writeFile(ETAPY_FILE, JSON.stringify({etapy}, null, 2) + '\n'); refreshIndex(); };
 const etapaById = id => etapy.find(e => e.id === id);
 // etapa karty: vlastná, inak zdedená od najbližšej nadradenej
 function etapaOf(c){
@@ -2148,6 +2244,548 @@ function overviewProgress(){
       ${etapy.length ? etapy.map((e, i) => etapaBlock(e, byE(e.id), i)).join('') + (noE.length ? etapaBlock(null, noE, 0) : '') : '<p class="none">Zatiaľ nemáš etapy. Vytvor ich a potom v kartách Scenára vyber, do ktorej etapy patria.</p>'}
     </section>
     <section><h3>Kapitoly</h3>${roots.map(r => { const l = leavesUnder(r.id); return `<div class="branch"><button data-open="${r.id}">${esc(r.nazov || r.id)}</button>${pbar(l)}<span class="n">${pct(l)} %</span></div>`; }).join('') || '<p class="none">Zatiaľ žiadne.</p>'}</section></div>`;
+}
+
+/* ============ Plán vývoja ============ */
+// plan.json zostavuje agent zo scenára; autor tu balíky schvaľuje (rozhodnutia.json); agenti hry hlásia vývoj (vyvoj.json)
+let plan = null, planRoz = {balicky:{}, pripomienky:{}}, planVyv = {};
+const DRUH_B = {zaklad:'Technický základ', system:'Herný systém', obsah:'Obsah (Svet a Pravidlá)', rozhranie:'Rozhranie a menu', svet3d:'3D svet a grafika', overenie:'Testovanie a vyváženie'};
+const VELKOST = {S:'Malý (1 sedenie)', M:'Stredný (2 až 4 sedenia)', L:'Veľký (viac sedení)'};
+const PRIP = {pripravene:'Pripravené na začatie', caka_na_scenar:'Čaká na scenár', caka_na_rozhodnutie:'Čaká na tvoje rozhodnutie', caka_na_balik:'Čaká na iný balík'};
+const DRUH_P = {rozhodnutie:'Treba rozhodnúť', chyba:'Chýba v scenári', rozpor:'Rozpor', riziko:'Riziko', vazba:'Navrhovaná väzba'};
+const BSTAV = {navrh:'Návrh', zmeneny:'Zmenený od schválenia', schvalene:'Schválené', vyvoj:'Vo vývoji', na_overenie:'Na overenie', hotove:'Hotové', odlozene:'Odložené', zahodene:'Zahodené'};
+const arrOf = a => Array.isArray(a) ? a.filter(x => x !== null && x !== undefined && x !== '').map(String) : [];
+
+function loadPlan(){
+  plan = null; planRoz = {balicky:{}, pripomienky:{}}; planVyv = {};
+  const j = p => { try { return D.files[p] ? JSON.parse(D.files[p].text) : null; } catch { return null; } };
+  const pl = j(PLAN_FILE);
+  if (pl && typeof pl === 'object' && !Array.isArray(pl)){
+    pl.balicky = Array.isArray(pl.balicky) ? pl.balicky.filter(b => b && b.id) : [];
+    pl.pripomienky = Array.isArray(pl.pripomienky) ? pl.pripomienky.filter(x => x && x.id) : [];
+    pl.balicky.forEach(b => { b.id = String(b.id); b.karty = arrOf(b.karty); b.zavisi_od = arrOf(b.zavisi_od); b.caka_na = arrOf(b.caka_na); });
+    pl.pripomienky.forEach(x => { x.id = String(x.id); x.karty = arrOf(x.karty); });
+    pl.zmeny = arrOf(pl.zmeny);
+    plan = pl;
+  }
+  const r = j(PLAN_ROZ);
+  if (r && typeof r === 'object'){
+    if (r.balicky && typeof r.balicky === 'object') planRoz.balicky = r.balicky;
+    if (r.pripomienky && typeof r.pripomienky === 'object') planRoz.pripomienky = r.pripomienky;
+  }
+  const v = j(PLAN_VYV);
+  if (v && typeof v === 'object') planVyv = v.balicky && typeof v.balicky === 'object' ? v.balicky : {};
+}
+const saveRoz = () => writeFile(PLAN_ROZ, JSON.stringify({balicky: planRoz.balicky, pripomienky: planRoz.pripomienky}, null, 2) + '\n');
+function setRoz(kind, id, patch){
+  const r = Object.assign({}, planRoz[kind][id] || {}, patch, {upravene: nowIso()});
+  Object.keys(r).forEach(k => { if (r[k] === undefined || r[k] === '' || r[k] === false || r[k] === null) delete r[k]; });
+  planRoz[kind][id] = r; saveRoz();
+}
+const pb = id => plan ? plan.balicky.find(b => b.id === id) : null;
+const rozB = id => planRoz.balicky[id] || {};
+const prR = x => planRoz.pripomienky[x.id] || {};
+const prOk = x => ['vyriesene', 'neplati'].includes(prR(x).stav);
+function bStav(b){
+  const r = rozB(b.id), v = planVyv[b.id] || {};
+  if (r.stav === 'zahodene') return 'zahodene';
+  if (r.stav === 'odlozene') return 'odlozene';
+  if (r.stav !== 'schvalene') return 'navrh';
+  if (r.hotove) return 'hotove';
+  if ((Number(b.verzia) || 1) > (Number(r.verzia) || 1)) return 'zmeneny';
+  if (v.stav === 'na_overenie') return 'na_overenie';
+  if (v.stav === 'rozpracovane') return 'vyvoj';
+  return 'schvalene';
+}
+const bEtapa = b => rozB(b.id).etapa || b.etapa || '';
+const bPoradie = b => { const r = rozB(b.id); return r.poradie !== undefined ? Number(r.poradie) : (b.poradie !== undefined ? Number(b.poradie) : 999); };
+const bWaits = b => b.zavisi_od.filter(id => pb(id) && !['hotove', 'zahodene'].includes(bStav(pb(id))));
+function bReady(b){
+  if (b.pripravenost && b.pripravenost !== 'pripravene' && PRIP[b.pripravenost]) return b.pripravenost;
+  if (bWaits(b).length) return 'caka_na_balik';
+  return 'pripravene';
+}
+function planGroups(){
+  const groups = etapy.map(e => ({e, l:[]})), none = {e:null, l:[]};
+  (plan ? plan.balicky : []).forEach(b => { const g = groups.find(x => x.e.id === bEtapa(b)); (g || none).l.push(b); });
+  const all = groups.concat([none]);
+  all.forEach(g => g.l.sort((a, b) => (bStav(a) === 'zahodene') - (bStav(b) === 'zahodene') || bPoradie(a) - bPoradie(b) || a.id.localeCompare(b.id, 'sk', {numeric:true})));
+  return all.filter(g => g.l.length);
+}
+// ktoré karty sa zmenili od vzniku plánu (porovnanie git sha súborov)
+function planChanged(){
+  if (!plan || !plan.zdroje || typeof plan.zdroje !== 'object') return null;
+  const out = {zmenene:[], nove:[], zmazane:[]}, cur = {};
+  Object.keys(D.files).filter(p => p.startsWith('karty/') && p.endsWith('.md')).forEach(p => cur[p] = D.dirty.includes(p) || !D.files[p].base ? '*' : D.files[p].base);
+  for (const [p, s] of Object.entries(cur)){ const id = p.slice(6, -3); if (!(p in plan.zdroje)) out.nove.push(id); else if (s !== plan.zdroje[p]) out.zmenene.push(id); }
+  for (const p of Object.keys(plan.zdroje)) if (p.startsWith('karty/') && !(p in cur)) out.zmazane.push(p.slice(6, -3));
+  out.n = out.zmenene.length + out.nove.length + out.zmazane.length;
+  return out;
+}
+const nKariet = n => n === 1 ? '1 kartu' : n < 5 ? `${n} karty` : `${n} kariet`;
+function planBadge(){
+  if (!plan) return '';
+  const n = plan.balicky.filter(b => ['na_overenie', 'zmeneny'].includes(bStav(b))).length;
+  return n ? ` <span class="count" title="Čaká na tvoje potvrdenie">${n}</span>` : '';
+}
+function planPrompt(){
+  const ch = planChanged();
+  const nm = id => cards[id] ? `${id} ${cards[id].nazov}` : id;
+  let zm;
+  if (!plan) zm = 'Toto je prvý plán, súbor plan/plan.json ešte neexistuje.';
+  else if (!ch) zm = 'V predchádzajúcom pláne chýba zoznam zdrojov (zdroje), porovnaj karty podľa histórie gitu.';
+  else if (!ch.n) zm = `Od posledného plánu (${kedy(plan.vytvorene) || 'dátum neuvedený'}) sa karty nezmenili. Zapracuj hlavne moje rozhodnutia a poznámky.`;
+  else zm = `Od posledného plánu (${kedy(plan.vytvorene) || 'dátum neuvedený'}) sa zmenili tieto karty:` + [['zmenené', ch.zmenene], ['nové', ch.nove], ['zmazané', ch.zmazane]].filter(x => x[1].length).map(([t, l]) => `\n- ${t}: ${l.slice(0, 40).map(nm).join('; ')}${l.length > 40 ? ` a ďalších ${l.length - 40}` : ''}`).join('');
+  const nPoz = Object.values(planRoz.balicky).filter(r => r.poznamka).length + Object.values(planRoz.pripomienky).filter(r => r.odpoved).length;
+  return `Odpovedaj po slovensky, stručne a bez žargónu.
+Aktualizuj plán vývoja hry. Repozitár s obsahom Hernej mapy je ${cfg.repo ? `„${cfg.repo}“` : 'súkromný repozitár so scenárom'} a na PC je naklonovaný v otvorenom priečinku. Postupuj presne podľa návodu plan/POSTUP.md v tomto repozitári. Začni stiahnutím najnovšieho stavu z GitHubu (git pull).
+${zm}
+${nPoz ? `Mám ${nPoz} poznámok k balíkom alebo odpovedí na pripomienky (plan/rozhodnutia.json). Zapracuj ich.\n` : ''}Na konci napíš: čo sa v pláne zmenilo, nové pripomienky k scenáru, čo sa nepodarilo a hash commitu.`;
+}
+function planPromptDialog(){
+  const pend = D.dirty.length + D.deleted.length;
+  modal(`<h2>${plan ? 'Aktualizovať plán vývoja' : 'Vytvoriť plán vývoja'}</h2>
+    <p class="hint">Plán zostaví agent na tvojom PC. Skopíruj prompt a vlož ho do <b>Claude Code vo VS Code</b> (otvorený priečinok, v ktorom je repozitár so scenárom aj repozitár hry). Model <b>Opus</b>, úsilie <b>vysoké</b>. Keď agent skončí, plán sa tu do minúty objaví sám.</p>
+    ${!gh.ok() ? '<p class="err">GitHub nie je pripojený. Agent číta scenár z GitHubu, preto ho najprv pripoj v Nastaveniach.</p>' : pend ? `<p class="err">Ešte sa ukladajú tvoje zmeny (${pend}). Počkaj, kým bude hore „Uložené na GitHube“, inak ich agent neuvidí.</p>` : ''}
+    <textarea readonly rows="10" id="ppt" aria-label="Prompt pre agenta">${esc(planPrompt())}</textarea>
+    <div class="acts"><button class="btn ghost" data-x>Zavrieť</button><button class="btn primary" data-ok>${I.copy}Kopírovať prompt</button></div>`, (m, close) => {
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelector('[data-ok]').onclick = async () => {
+      const ta = m.querySelector('#ppt');
+      try { await navigator.clipboard.writeText(ta.value); toast('Prompt je skopírovaný. Vlož ho do Claude Code.'); }
+      catch { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('Prompt je skopírovaný.'); } catch { toast('Prompt je označený, skopíruj ho.'); } }
+    };
+  });
+}
+const chipCard = id => cards[id] ? `<span class="chip" data-open="${id}"><span class="dot ${cards[id].stav}"></span>${esc(label(id))}</span>` : exists(id) ? `<span class="chip" data-open="${esc(id)}">${esc(label(id))}</span>` : `<span class="chip broken" title="Karta neexistuje">${esc(id)}</span>`;
+const chipB = id => pb(id) ? `<span class="chip" data-pbo="${esc(id)}"><span class="bs bs-${bStav(pb(id))}"></span>${esc(pb(id).nazov || id)}</span>` : `<span class="chip broken">${esc(id)}</span>`;
+const bRow = b => `<button class="vitem" data-pbo="${b.id}"><span class="bs bs-${bStav(b)}"></span><span class="vn">${esc(b.nazov || b.id)}</span><span class="hint">${esc(BSTAV[bStav(b)])}${bEtapa(b) && etapaById(bEtapa(b)) ? ' · ' + esc(etapaById(bEtapa(b)).nazov) : ''}</span></button>`;
+function goPlan(tab, id){ ui.view = 'plan'; ui.planTab = tab; if (tab === 'balicky') ui.pbSel = id || null; else ui.prSel = id || null; ui.planMob = id ? 'detail' : 'list'; saveUi(); render(); window.scrollTo(0, 0); }
+
+function renderPlan(main){
+  if (!plan){
+    const n = Object.keys(cards).length;
+    main.innerHTML = `<div class="emptyst"><h2>Plán vývoja zatiaľ nie je</h2><p>Agent prečíta tvoj scenár a navrhne, v akom poradí hru stavať: pracovné balíky s nadväznosťami a etapami a k tomu pripomienky k scenáru. Balíky potom schvaľuješ a schválené sa stanú úlohami pre agentov v hre.</p>${n ? '' : '<p class="hint">Plán vychádza len zo scenára. Najprv napíš v Scenári aspoň základné karty.</p>'}<div class="btns"><button class="btn primary" id="mkPlan">${I.plan}Vytvoriť prvý plán</button>${n ? '' : '<button class="btn" id="toS">Prejsť do Scenára</button>'}</div></div>`;
+    $('#mkPlan').onclick = planPromptDialog; const t = $('#toS'); if (t) t.onclick = () => go('scenar');
+    return;
+  }
+  const tab = ui.planTab === 'pripomienky' ? 'pripomienky' : 'balicky';
+  const mob = ui.planMob || 'list';
+  main.innerHTML = `<div class="cols ${mob === 'list' ? 'hastree-only' : 'hascard'}"><aside class="pane glass treep" aria-label="Zoznam"></aside><article class="pane glass card"></article><aside class="pane glass ctx"></aside></div>`;
+  const tp = $('.treep', main), card = $('.card', main), ctx = $('.ctx', main);
+  const openP = plan.pripomienky.filter(x => !prOk(x)).length;
+  tp.innerHTML = `<div class="seg" style="margin-bottom:12px;width:100%"><button data-qt="balicky" aria-pressed="${tab === 'balicky'}" style="flex:1">Balíky ${plan.balicky.length}</button><button data-qt="pripomienky" aria-pressed="${tab === 'pripomienky'}" style="flex:1">Pripomienky ${openP}</button></div><div id="ql"></div>`;
+  tp.querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { ui.planTab = b.dataset.qt; ui.planMob = 'list'; saveUi(); render(); });
+  renderPlanCtx(ctx);
+  if (tab === 'balicky') renderBalicky($('#ql', tp), card); else renderPripomienky($('#ql', tp), card);
+  main.querySelectorAll('[data-pbo]').forEach(x => x.onclick = () => goPlan('balicky', x.dataset.pbo));
+  const bk = $('#pback', main); if (bk) bk.onclick = () => { ui.planMob = 'list'; saveUi(); render(); };
+}
+function renderPlanCtx(ctx){
+  const ch = planChanged();
+  const all = plan.balicky, cnt = k => all.filter(b => bStav(b) === k).length;
+  ctx.innerHTML = `<section><h3>O pláne</h3>
+      <p style="margin:0 0 8px">Plán č. ${esc(plan.verzia || 1)}${plan.vytvorene ? `, zostavený ${esc(kedy(plan.vytvorene))}` : ''}${plan.model ? ` (${esc(plan.model)})` : ''}.</p>
+      ${ch && ch.n ? `<div class="issue warn">${I.warn}<div>Odvtedy si zmenil ${nKariet(ch.n)}. Plán tieto zmeny ešte nezohľadňuje.</div></div>` : ch ? '<p class="hint" style="margin:0 0 8px">Plán zodpovedá aktuálnemu scenáru.</p>' : ''}
+      <button class="btn ${ch && ch.n ? 'primary' : ''}" id="updPlan">${I.plan}Aktualizovať plán</button>
+    </section>
+    <section><h3>Stav balíkov</h3><div class="pstats">${Object.keys(BSTAV).filter(k => cnt(k)).map(k => `<span><i class="bs bs-${k}"></i>${BSTAV[k]} ${cnt(k)}</span>`).join('') || '<span class="none">Plán je prázdny.</span>'}</div></section>
+    ${plan.zmeny.length ? `<section><h3>Zmeny oproti minulému plánu</h3><ul class="list">${plan.zmeny.map(z => `<li>${inline(z)}</li>`).join('')}</ul></section>` : ''}`;
+  $('#updPlan', ctx).onclick = planPromptDialog;
+}
+function renderBalicky(list, card){
+  const ch = planChanged(), chSet = new Set(ch ? ch.zmenene.concat(ch.zmazane) : []);
+  if (ui.pbSel && !pb(ui.pbSel)) ui.pbSel = null;
+  const showZ = !!ui.planZah;
+  list.innerHTML = planGroups().map(g => {
+    const l = g.l.filter(b => showZ || bStav(b) !== 'zahodene'); if (!l.length) return '';
+    return `<div class="pgroup"><div class="pgh">${g.e ? `<span class="stn sm">${etapaIndex(g.e.id) + 1}</span>${esc(g.e.nazov)}` : 'Bez etapy'}</div><ul class="tree">${l.map((b, i) => {
+      const st = bStav(b), rd = bReady(b);
+      return `<li><div class="trow prow ${ui.pbSel === b.id ? 'sel' : ''} ${st === 'zahodene' ? 'zah' : ''}" data-pb="${b.id}" title="${esc(BSTAV[st])}"><span class="pn">${i + 1}</span><span class="bs bs-${st}"></span><span class="tt">${esc(b.nazov || b.id)}</span>${rd !== 'pripravene' && !['hotove', 'zahodene', 'odlozene'].includes(st) ? `<span class="pw" title="${esc(PRIP[rd])}">${I.warn}</span>` : ''}${b.karty.some(id => chSet.has(id)) ? '<span class="pchg" title="Karty balíka sa zmenili od vzniku plánu">•</span>' : ''}</div></li>`; }).join('')}</ul></div>`;
+  }).join('') + `<label class="hint chk"><input type="checkbox" id="pz" ${showZ ? 'checked' : ''}> Ukázať zahodené</label>`;
+  if (!plan.balicky.length) list.insertAdjacentHTML('afterbegin', '<p class="none">Agent zatiaľ nenavrhol žiadne balíky.</p>');
+  list.querySelectorAll('[data-pb]').forEach(r => r.onclick = () => { ui.pbSel = r.dataset.pb; ui.planMob = 'detail'; saveUi(); render(); });
+  $('#pz', list).onchange = e => { ui.planZah = e.target.checked; saveUi(); render(); };
+  const b = ui.pbSel && pb(ui.pbSel);
+  if (b) renderBalik(card, b, chSet); else planSummary(card);
+}
+function planSummary(card){
+  const ordered = planGroups().flatMap(g => g.l);
+  const next = ordered.filter(b => ['schvalene', 'vyvoj'].includes(bStav(b)) && bReady(b) === 'pripravene').slice(0, 3);
+  const wait = ordered.filter(b => ['na_overenie', 'zmeneny'].includes(bStav(b)));
+  const toDecide = ordered.filter(b => bStav(b) === 'navrh');
+  card.innerHTML = `<button class="btn ghost small backbtn" id="pback">${I.back}Späť na zoznam</button><h2 class="ptitle">Plán vývoja</h2>
+    ${plan.zhrnutie ? `<div class="bodyread">${md(plan.zhrnutie)}</div>` : ''}
+    ${wait.length ? `<section class="psec"><h3>Čaká na tvoje potvrdenie</h3>${wait.map(bRow).join('')}</section>` : ''}
+    <section class="psec"><h3>Najbližšie na rade</h3>${next.length ? next.map(bRow).join('') : `<p class="none">${toDecide.length ? 'Zatiaľ nie je schválený žiadny balík, ktorý by sa dal začať. Prejdi návrhy a schváľ tie, s ktorými súhlasíš.' : 'Nič nie je pripravené na začatie.'}</p>`}</section>
+    ${toDecide.length ? `<section class="psec"><h3>Návrhy na posúdenie (${toDecide.length})</h3>${toDecide.slice(0, 8).map(bRow).join('')}${toDecide.length > 8 ? `<p class="hint">a ďalšie v zozname vľavo</p>` : ''}</section>` : ''}`;
+}
+function renderBalik(card, b, chSet){
+  const r = rozB(b.id), st = bStav(b), v = planVyv[b.id] || {}, rd = bReady(b);
+  const deps = plan.balicky.filter(x => x.zavisi_od.includes(b.id));
+  const changed = b.karty.filter(id => chSet.has(id));
+  const pe = b.etapa && etapaById(b.etapa);
+  const acts = [];
+  if (st === 'navrh') acts.push(['schvalit', 'Schváliť', 'primary'], ['odlozit', 'Odložiť', ''], ['zahodit', 'Zahodiť', 'ghost danger']);
+  else if (st === 'zmeneny') acts.push(['schvalit', 'Schváliť znova', 'primary'], ['navrh', 'Vrátiť na návrh', 'ghost']);
+  else if (st === 'na_overenie') acts.push(['hotove', 'Potvrdiť: hotové', 'primary'], ['navrh', 'Vrátiť na návrh', 'ghost']);
+  else if (st === 'hotove') acts.push(['nehotove', 'Nie je hotové', 'ghost']);
+  else if (st === 'schvalene' || st === 'vyvoj') acts.push(['navrh', 'Vrátiť na návrh', 'ghost']);
+  else acts.push(['navrh', 'Vrátiť na návrh', '']);
+  card.innerHTML = `<button class="btn ghost small backbtn" id="pback">${I.back}Späť na zoznam</button>
+    <div class="cardhead"><span class="stamp" title="ID balíka">${esc(b.id)}</span><h2 class="ptitle">${esc(b.nazov || b.id)}</h2></div>
+    <div class="meta"><span class="bst"><i class="bs bs-${st}"></i>${esc(BSTAV[st])}</span>${b.druh ? `<span class="tag">${esc(DRUH_B[b.druh] || b.druh)}</span>` : ''}${b.velkost ? `<span class="tag">${esc(VELKOST[b.velkost] || b.velkost)}</span>` : ''}${!['hotove', 'zahodene'].includes(st) ? `<span class="tag ${rd === 'pripravene' ? 'ok' : 'wait'}">${esc(PRIP[rd])}</span>` : ''}</div>
+    ${st === 'zmeneny' ? `<div class="issue warn">${I.warn}<div>Agent balík od tvojho schválenia zmenil. Pozri, čo sa v ňom zmenilo (vpravo „Zmeny oproti minulému plánu“), a schváľ ho znova.</div></div>` : ''}
+    ${st === 'na_overenie' ? `<div class="issue info">${I.info}<div>Agent hlási, že balík je hotový. Vyskúšaj ho v hre a potvrď.${v.poznamka ? ` Poznámka agenta: ${esc(v.poznamka)}` : ''}</div></div>` : st === 'vyvoj' && v.poznamka ? `<p class="hint">Agent: ${esc(v.poznamka)}</p>` : ''}
+    ${changed.length ? `<div class="issue info">${I.info}<div>Od vzniku plánu sa zmenili karty ${changed.map(chipCard).join(' ')}. Pri ďalšej aktualizácii ich agent zohľadní.</div></div>` : ''}
+    <div class="pacts">${acts.map(([k, t, c]) => `<button class="btn ${c}" data-ba="${k}">${t}</button>`).join('')}${st !== 'zahodene' ? `<span class="spacer"></span><button class="btn ghost small" data-mv="-1" aria-label="Posunúť skôr">${I.up}Skôr</button><button class="btn ghost small" data-mv="1" aria-label="Posunúť neskôr">${I.down}Neskôr</button>` : ''}</div>
+    ${b.pre_hraca ? `<label class="f">Čo z toho bude mať hráč</label><p class="lead">${inline(b.pre_hraca)}</p>` : ''}
+    ${b.popis ? `<label class="f">Čo sa urobí</label><div class="bodyread">${md(b.popis)}</div>` : ''}
+    ${b.ako_vyskusat ? `<label class="f">Ako to vyskúšaš</label><div class="bodyread">${md(b.ako_vyskusat)}</div>` : ''}
+    ${b.preco ? `<label class="f">Prečo v tomto poradí</label><div class="bodyread">${md(b.preco)}</div>` : ''}
+    <label class="f">Vychádza z kariet</label><div class="chips">${b.karty.map(chipCard).join('') || '<span class="none">Žiadne.</span>'}</div>
+    ${b.zavisi_od.length ? `<label class="f">Nadväzuje na</label><div class="chips">${b.zavisi_od.map(chipB).join('')}</div>` : ''}
+    ${deps.length ? `<label class="f">Naň nadväzuje</label><div class="chips">${deps.map(x => chipB(x.id)).join('')}</div>` : ''}
+    ${b.caka_na.length ? `<label class="f">Čaká na</label><ul class="list">${b.caka_na.map(x => `<li>${cards[x] || exists(x) ? chipCard(x) : inline(x)}</li>`).join('')}</ul>` : ''}
+    <div class="grid2">
+      <div><label class="f" for="bEt">Etapa</label><select id="bEt"><option value="">${pe ? `podľa plánu: ${esc(pe.nazov)}` : 'podľa plánu: bez etapy'}</option>${etapy.map(e => `<option value="${e.id}" ${r.etapa === e.id ? 'selected' : ''}>${esc(e.nazov)}</option>`).join('')}</select></div>
+      <div></div>
+    </div>
+    <label class="f" for="bPoz">Poznámka pre agenta</label><textarea id="bPoz" rows="3" placeholder="Napríklad: rozdeľ to na dva menšie balíky. Alebo: toto chcem až po voľbách.">${esc(r.poznamka || '')}</textarea>
+    <p class="hint">Agent si ju prečíta pri ďalšej aktualizácii plánu.</p>`;
+  card.querySelectorAll('[data-ba]').forEach(x => x.onclick = () => {
+    const k = x.dataset.ba;
+    if (k === 'schvalit') setRoz('balicky', b.id, {stav:'schvalene', verzia: Number(b.verzia) || 1});
+    else if (k === 'odlozit') setRoz('balicky', b.id, {stav:'odlozene', hotove:undefined});
+    else if (k === 'zahodit') setRoz('balicky', b.id, {stav:'zahodene', hotove:undefined});
+    else if (k === 'hotove') setRoz('balicky', b.id, {hotove:true});
+    else if (k === 'nehotove') setRoz('balicky', b.id, {hotove:undefined});
+    else setRoz('balicky', b.id, {stav:'navrh', hotove:undefined});
+    render();
+  });
+  card.querySelectorAll('[data-mv]').forEach(x => x.onclick = () => {
+    const g = planGroups().find(gr => gr.l.includes(b)); if (!g) return;
+    const l = g.l.filter(y => bStav(y) !== 'zahodene'); const i = l.indexOf(b), j = i + Number(x.dataset.mv);
+    if (j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]];
+    l.forEach((y, k) => { if (bPoradie(y) !== k + 1) planRoz.balicky[y.id] = Object.assign({}, planRoz.balicky[y.id] || {}, {poradie:k + 1, upravene: nowIso()}); });
+    saveRoz(); render();
+  });
+  $('#bEt', card).onchange = e => { setRoz('balicky', b.id, {etapa: e.target.value || undefined, poradie: undefined}); render(); };
+  const poz = $('#bPoz', card), savePoz = debounce(() => setRoz('balicky', b.id, {poznamka: poz.value.trim() || undefined}), 700);
+  poz.oninput = savePoz; poz.onblur = () => savePoz.flush();
+}
+function renderPripomienky(list, card){
+  const show = !!ui.prAll, order = Object.keys(DRUH_P);
+  const items = plan.pripomienky.filter(x => show || !prOk(x)).sort((a, b) => prOk(a) - prOk(b) || order.indexOf(a.druh) - order.indexOf(b.druh) || a.id.localeCompare(b.id, 'sk', {numeric:true}));
+  if (ui.prSel && !plan.pripomienky.some(x => x.id === ui.prSel)) ui.prSel = null;
+  const first = t => String(t || '').split('\n')[0].replace(/[*_`#>]/g, '');
+  list.innerHTML = `<ul class="tree">${items.map(x => `<li><div class="trow prrow ${ui.prSel === x.id ? 'sel' : ''} ${prOk(x) ? 'zah' : ''}" data-pp="${x.id}"><span class="pd pd-${esc(x.druh)}">${esc(DRUH_P[x.druh] || x.druh || 'Pripomienka')}</span><span class="tt">${esc(first(x.text))}</span></div></li>`).join('')}</ul>${items.length ? '' : `<p class="none">${plan.pripomienky.length ? 'Všetky pripomienky sú vyriešené.' : 'Agent k scenáru nemá pripomienky.'}</p>`}<label class="hint chk"><input type="checkbox" id="pra" ${show ? 'checked' : ''}> Ukázať aj vyriešené</label>`;
+  list.querySelectorAll('[data-pp]').forEach(r => r.onclick = () => { ui.prSel = r.dataset.pp; ui.planMob = 'detail'; saveUi(); render(); });
+  $('#pra', list).onchange = e => { ui.prAll = e.target.checked; saveUi(); render(); };
+  const x = ui.prSel && plan.pripomienky.find(y => y.id === ui.prSel);
+  if (!x){ card.innerHTML = `<button class="btn ghost small backbtn" id="pback">${I.back}Späť na zoznam</button><h2 class="ptitle">Pripomienky k scenáru</h2><p class="hint">Agent pri zostavovaní plánu našiel miesta, kde scenár niečo nehovorí, protirečí si alebo kde treba tvoje rozhodnutie, aby sa dalo pokračovať. Najlepšie ich vyriešiš priamo v kartách. Potom pripomienku označ ako vyriešenú.</p><div class="pstats">${order.map(k => { const n = plan.pripomienky.filter(y => y.druh === k && !prOk(y)).length; return n ? `<span><span class="pd pd-${k}">${DRUH_P[k]}</span> ${n}</span>` : ''; }).join('')}</div>`; return; }
+  const r = prR(x), vz = x.vazba && typeof x.vazba === 'object' ? x.vazba : null;
+  const vzOk = vz && cards[vz.z] && exists(vz.na) && VZTAHY[vz.typ];
+  const vzHas = vzOk && cards[vz.z].vztahy.some(v => v.typ === vz.typ && v.ciel === vz.na);
+  card.innerHTML = `<button class="btn ghost small backbtn" id="pback">${I.back}Späť na zoznam</button>
+    <div class="cardhead"><span class="stamp">${esc(x.id)}</span><h2 class="ptitle">${esc(DRUH_P[x.druh] || 'Pripomienka')}</h2></div>
+    ${prOk(x) ? `<p class="hint">${r.stav === 'neplati' ? 'Označil si, že neplatí.' : 'Vyriešené.'}</p>` : ''}
+    <div class="bodyread">${md(x.text || '')}</div>
+    ${x.navrh ? `<label class="f">Návrh agenta</label><div class="bodyread">${md(x.navrh)}</div>` : ''}
+    ${x.karty.length ? `<label class="f">Týka sa</label><div class="chips">${x.karty.map(chipCard).join('')}</div>` : ''}
+    ${vzOk ? `<label class="f">Navrhovaná väzba</label><div class="vflow">${chipCard(vz.z)}<span class="rl">${esc(VZTAHY[vz.typ].n)}</span>${chipCard(vz.na)}</div>${vzHas ? '<p class="hint">Táto väzba už v karte je.</p>' : cards[vz.z].stav === 'zmrazene' ? '<p class="hint">Karta je zmrazená, väzbu pridaj až po jej rozmrazení.</p>' : `<button class="btn small" id="addVz">${I.plus}Pridať väzbu do karty</button>`}` : ''}
+    <div class="pacts">${prOk(x) ? '<button class="btn" data-pa="">Znova otvoriť</button>' : '<button class="btn primary" data-pa="vyriesene">Vyriešené</button><button class="btn ghost" data-pa="neplati">Neplatí</button>'}</div>
+    <label class="f" for="pOdp">Tvoja odpoveď pre agenta</label><textarea id="pOdp" rows="3" placeholder="Nepovinné. Agent si ju prečíta pri ďalšej aktualizácii plánu.">${esc(r.odpoved || '')}</textarea>`;
+  card.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { setRoz('pripomienky', x.id, {stav: b.dataset.pa || undefined}); render(); });
+  const av = $('#addVz', card);
+  if (av) av.onclick = () => { const c = cards[vz.z]; c.vztahy.push({typ: vz.typ, ciel: vz.na}); saveCard(c); setRoz('pripomienky', x.id, {stav:'vyriesene'}); toast('Väzba je pridaná do karty.'); render(); };
+  const od = $('#pOdp', card), saveOd = debounce(() => setRoz('pripomienky', x.id, {odpoved: od.value.trim() || undefined}), 700);
+  od.oninput = saveOd; od.onblur = () => saveOd.flush();
+}
+// v karte scenára: balíky a pripomienky, ktoré sa jej týkajú
+function planCardHtml(id){
+  if (!plan) return '';
+  const bs = plan.balicky.filter(b => b.karty.includes(id) && bStav(b) !== 'zahodene');
+  const ps = plan.pripomienky.filter(x => x.karty.includes(id) && !prOk(x));
+  if (!bs.length && !ps.length) return '';
+  return `<section><h3>Plán vývoja</h3>${bs.map(b => `<div class="rel"><span class="bs bs-${bStav(b)}"></span><button class="lnk" data-gopb="${b.id}">${esc(b.nazov || b.id)}</button><span class="hint">${esc(BSTAV[bStav(b)])}</span></div>`).join('')}${ps.map(x => `<div class="issue info">${I.info}<div><button class="lnk" data-gopp="${x.id}">${esc(DRUH_P[x.druh] || 'Pripomienka')}:</button> ${esc(String(x.text || '').split('\n')[0].slice(0, 140))}</div></div>`).join('')}</section>`;
+}
+function planOverviewHtml(){
+  if (!plan) return '';
+  const ch = planChanged(), all = plan.balicky, cnt = k => all.filter(b => bStav(b) === k).length;
+  const openP = plan.pripomienky.filter(x => !prOk(x)).length, wait = cnt('na_overenie') + cnt('zmeneny');
+  return `<section><h3>Plán vývoja</h3><div class="branch"><button data-goplan="balicky">Balíky</button><span class="hint">${cnt('schvalene') + cnt('vyvoj')} schválených, ${cnt('navrh')} na posúdenie${wait ? ` · <span style="color:var(--s-zmr)">${wait} čaká na tvoje potvrdenie</span>` : ''}${ch && ch.n ? ` · <span style="color:var(--warn-ink)">plán nezohľadňuje ${nKariet(ch.n)}</span>` : ''}</span><span class="n">${all.length}</span></div><div class="branch"><button data-goplan="pripomienky">Pripomienky k scenáru</button><span class="hint">otvorené</span><span class="n">${openP}</span></div></section>`;
+}
+// index scenára pre agentov: malá mapa všetkých kariet
+function genIndex(){
+  const ids = Object.keys(cards); if (!ids.length) return '';
+  const L = ['# Index scenára', '', 'Generuje ho aplikácia Herná mapa pri každej zmene kariet. Needituj ho ručne.', 'Agent: začni týmto súborom a otváraj len karty, ktoré potrebuješ (`karty/SCN-###.md`).', '',
+    `Kariet: ${ids.length}.` + (etapy.length ? ' Etapy: ' + etapy.map(e => `${e.id} ${e.nazov}`).join(', ') + '.' : ''),
+    'Riadok: ID, názov, stav návrhu, etapa, vývoj v hre, počet otvorených otázok. Pod ním zhrnutie a väzby. Odsadenie znamená podkartu.', ''];
+  const seen = new Set();
+  const walk = (c, d) => {
+    if (seen.has(c.id)) return; seen.add(c.id);
+    const ind = '  '.repeat(d);
+    const meta = [STAV_N[c.stav] || c.stav, c.etapa ? `etapa ${c.etapa}` : '', c.vo_hre ? `v hre: ${VO_HRE[c.vo_hre] || c.vo_hre}` : '', c.otazky.length ? `otázky: ${c.otazky.length}` : ''].filter(Boolean).join(' · ');
+    L.push(`${ind}- **${c.id}** ${String(c.nazov || '(bez názvu)').replace(/\s+/g, ' ')} · ${meta}`);
+    if (c.zhrnutie) L.push(`${ind}  ${String(c.zhrnutie).replace(/\s+/g, ' ')}`);
+    if (c.vztahy.length) L.push(`${ind}  Väzby: ${c.vztahy.map(v => `${VZTAHY[v.typ] ? VZTAHY[v.typ].n : v.typ} ${v.ciel}`).join('; ')}`);
+    children(c.id).forEach(k => walk(k, d + 1));
+  };
+  children(null).forEach(c => walk(c, 0));
+  Object.values(cards).filter(c => !seen.has(c.id)).sort((a, b) => a.id.localeCompare(b.id, 'sk', {numeric:true})).forEach(c => walk(c, 0));
+  return L.join('\n') + '\n';
+}
+function refreshIndex(){
+  const t = genIndex();
+  if (!t){ if (D.files[INDEX_FILE]) removeFile(INDEX_FILE); return; }
+  writeFile(INDEX_FILE, t);
+}
+
+/* ============ Podklady a moje poznámky ============ */
+// podklady (napr. kompendium z V1) sa čítajú len zo súkromného repozitára po pripojení tokenom; v kóde aplikácie nie je z nich nič
+const NOTES_FILE = 'poznamky/podklady.json', LS_DOCS = 'hernaMapa.docs.v1';
+const NOTE_ST = {preberam:'Preberám', zjednodusene:'Preberám zjednodušene', neskor:'Možno neskôr', nepreberam:'Nepreberám'};
+let docNotes = {}, zosity = {}, docMem = {};
+try { docMem = JSON.parse(localStorage.getItem(LS_DOCS) || '{}') || {}; } catch { docMem = {}; }
+function loadNotes(){
+  docNotes = {}; zosity = {};
+  if (D.files[NOTES_FILE]){ try { const o = JSON.parse(D.files[NOTES_FILE].text); if (o && typeof o === 'object') docNotes = o.dokumenty && typeof o.dokumenty === 'object' ? o.dokumenty : {}; } catch {} }
+  for (const [p, f] of Object.entries(D.files)){
+    const m = p.match(/^poznamky\/zosity\/(Z-\d+)\.md$/); if (!m) continue;
+    const {meta, body} = parseFront(f.text);
+    zosity[m[1]] = {id: m[1], nazov: String(meta.nazov || 'Zošit'), text: body.replace(/^\n/, ''), upravene: meta.upravene || ''};
+  }
+}
+const saveNotes = () => writeFile(NOTES_FILE, JSON.stringify({dokumenty: docNotes}, null, 2) + '\n');
+function saveZosit(z){ z.upravene = nowIso(); zosity[z.id] = z; writeFile(`poznamky/zosity/${z.id}.md`, `---\nnazov: ${JSON.stringify(z.nazov)}\nupravene: ${z.upravene}\n---\n${z.text}\n`); }
+const slugSk = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/ /g, '-');
+const docList = () => Object.entries(D.podklady || {}).map(([path, v]) => ({path, sha: v.sha, size: v.size, pdf: /\.pdf$/i.test(path)})).sort((a, b) => a.path.localeCompare(b.path, 'sk'));
+const docName = d => { const t = docMem[d.path] && docMem[d.path].sha === d.sha && docMem[d.path].title; return t || d.path.split('/').pop().replace(/\.(md|pdf)$/i, '').replace(/_/g, ' '); };
+const sizeTxt = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' kB';
+// zoznam podkladov zo stromu repozitára (bez kópií zdrojov)
+const isPodklad = p => p.startsWith('podklady/') && /\.(md|pdf)$/i.test(p) && !/\/zdroje\//.test(p) && !/(^|\/)README\.md$/i.test(p);
+let podkladyBusy = false;
+async function refreshPodklady(){
+  if (!gh.ok() || podkladyBusy) return;
+  podkladyBusy = true;
+  try {
+    const ref = await gh.req('GET', `/git/ref/heads/${encodeURIComponent(branch())}`);
+    const commit = await gh.req('GET', `/git/commits/${ref.object.sha}`);
+    const tree = await gh.req('GET', `/git/trees/${commit.tree.sha}?recursive=1`);
+    const list = {}; tree.tree.filter(t => t.type === 'blob' && isPodklad(t.path)).forEach(t => list[t.path] = {sha: t.sha, size: t.size || 0});
+    const before = JSON.stringify(D.podklady || null); D.podklady = list; saveLocal();
+    if (before !== JSON.stringify(list) && ui.view === 'podklady') render();
+  } catch {} finally { podkladyBusy = false; }
+}
+async function blobBytes(sha){ const b = await gh.req('GET', `/git/blobs/${sha}`); const bin = atob(b.content.replace(/\n/g, '')); return Uint8Array.from(bin, c => c.charCodeAt(0)); }
+async function loadDoc(d){
+  const c = docMem[d.path]; if (c && c.sha === d.sha && typeof c.text === 'string') return c.text;
+  const text = new TextDecoder().decode(await blobBytes(d.sha));
+  const h1 = text.match(/^#\s+(.+)$/m);
+  docMem[d.path] = {sha: d.sha, text, title: h1 ? h1[1].trim() : ''};
+  try { localStorage.setItem(LS_DOCS, JSON.stringify(docMem)); } catch { try { localStorage.removeItem(LS_DOCS); } catch {} }
+  return text;
+}
+// Markdown dokumentu: nadpisy s kotvami, tabuľky, vnorené zoznamy, citácie, kód
+function mdDoc(src, dir){
+  const lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
+  const heads = [];
+  const ghUrl = rel => { const parts = (dir + '/' + rel).split('/'), out = []; parts.forEach(x => { if (x === '..') out.pop(); else if (x && x !== '.') out.push(x); }); return `https://github.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/blob/${encodeURIComponent(branch())}/${out.map(encodeURIComponent).join('/')}`; };
+  const inl = s => {
+    const codes = []; s = String(s).replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+    const links = [];
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => { links.push([t, u]); return `\u0001${links.length - 1}\u0001`; });
+    s = esc(s);
+    s = s.replace(/\[\[([A-Z]+-\d+)\]\]/g, (m, id) => exists(id) ? `<span class="chip" data-open="${id}">${esc(label(id))}</span>` : `<span class="chip broken">${id}</span>`);
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    s = s.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+    s = s.replace(/\u0001(\d+)\u0001/g, (m, i) => { const [t, u] = links[i]; const tt = esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      if (u.startsWith('#')) return `<a href="#" data-anchor="${esc(u.slice(1))}">${tt}</a>`;
+      if (/^https?:\/\//.test(u)) return `<a href="${esc(u)}" target="_blank" rel="noopener">${tt}</a>`;
+      return `<a href="${esc(ghUrl(u))}" target="_blank" rel="noopener" title="Otvoriť na GitHube">${tt}</a>`; });
+    return s.replace(/\u0000(\d+)\u0000/g, (m, i) => { const c = codes[i]; return /^(zdroje|\.\.?)\/[^\s`]+\.[a-z0-9]+$/i.test(c) ? `<a href="${esc(ghUrl(c))}" target="_blank" rel="noopener" title="Otvoriť na GitHube"><code>${esc(c)}</code></a>` : `<code>${esc(c)}</code>`; });
+  };
+  let html = '', para = [], i = 0, skip = false;
+  const flushP = () => { if (para.length){ html += `<p>${para.map(inl).join('<br>')}</p>`; para = []; } };
+  const cells = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+  while (i < lines.length){
+    const ln = lines[i]; let m;
+    if ((m = ln.match(/^(#{1,4})\s+(.*)$/))){
+      flushP(); const n = m[1].length, t = m[2].trim();
+      if (n === 2) skip = /^obsah$/i.test(t);
+      if (skip){ i++; continue; }
+      const id = slugSk(t);
+      if (n >= 2 && n <= 3) heads.push({lvl:n, text:t, id});
+      html += `<h${n + 1} class="dh dh${n}" id="d-${id}" data-sec="${id}">${inl(t)}</h${n + 1}>` + (n >= 2 && n <= 3 ? `<div class="dnote" data-note="${id}"></div>` : '');
+      i++; continue;
+    }
+    if (skip){ i++; continue; }
+    if (!ln.trim()){ flushP(); i++; continue; }
+    if (/^```/.test(ln)){ flushP(); const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; html += `<pre><code>${esc(buf.join('\n'))}</code></pre>`; continue; }
+    if (/^(---+|\*\*\*+)\s*$/.test(ln)){ flushP(); html += '<hr>'; i++; continue; }
+    if (/^\s*\|/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])){
+      flushP(); const head = cells(ln); i += 2; const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      html += `<div class="dtable"><table><thead><tr>${head.map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; continue;
+    }
+    if (/^>\s?/.test(ln)){ flushP(); const buf = []; while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, '')); html += `<blockquote>${buf.map(inl).join('<br>')}</blockquote>`; continue; }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(ln)){
+      flushP(); const stack = [];
+      while (i < lines.length && (m = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))){
+        const ind = m[1].replace(/\t/g, '  ').length, tag = /\d/.test(m[2]) ? 'ol' : 'ul';
+        while (stack.length && ind < stack[stack.length - 1].ind){ html += `</li></${stack.pop().tag}>`; }
+        if (!stack.length || ind > stack[stack.length - 1].ind){ stack.push({ind, tag}); html += `<${tag}><li>`; }
+        else html += '</li><li>';
+        let t = m[3]; i++;
+        while (i < lines.length && lines[i].trim() && !/^\s*([-*+]|\d+[.)])\s+/.test(lines[i]) && /^\s{2,}/.test(lines[i])) t += ' ' + lines[i++].trim();
+        html += inl(t);
+      }
+      while (stack.length) html += `</li></${stack.pop().tag}>`;
+      continue;
+    }
+    para.push(ln); i++;
+  }
+  flushP();
+  return {html, heads};
+}
+function noteHtml(n){
+  if (!n) return '';
+  return `<div class="nbox ns-${esc(n.stav || 'bez')}">${n.stav ? `<span class="nst">${esc(NOTE_ST[n.stav] || n.stav)}</span>` : ''}${n.text ? `<div class="ntx">${md(n.text)}</div>` : ''}${n.zapracovane && n.zapracovane.length ? `<div class="nzap">Zapracované do: ${n.zapracovane.map(id => exists(id) ? `<span class="chip" data-open="${esc(id)}">${esc(label(id))}</span>` : esc(id)).join(' ')}</div>` : ''}</div>`;
+}
+function noteDialog(docPath, sec, title){
+  const cur = (docNotes[docPath] || {})[sec] || {};
+  let st = cur.stav || '';
+  modal(`<h2>Moja poznámka</h2><p class="hint" style="margin-top:-4px">${esc(title)}</p>
+    <label class="f">Označenie</label><div class="seg wrapseg" id="nst">${[['', 'Bez označenia'], ...Object.entries(NOTE_ST)].map(([k, t]) => `<button data-s="${k}" aria-pressed="${st === k}">${t}</button>`).join('')}</div>
+    <label class="f" for="ntext">Text</label><textarea id="ntext" rows="6" placeholder="Napríklad: prevziať, ale len tri kroky. Alebo: toto vo V2 nechcem.">${esc(cur.text || '')}</textarea>
+    <p class="hint">Poznámky vidíš len ty. Agent ich prečíta, až keď mu to výslovne zadáš (napríklad tlačidlom „Zapracovať do scenára“).</p>
+    <div class="acts">${cur.stav || cur.text ? '<button class="btn ghost danger" data-del>Zmazať poznámku</button>' : ''}<span class="spacer"></span><button class="btn ghost" data-x>Zrušiť</button><button class="btn primary" data-ok>Uložiť</button></div>`, (m, close) => {
+    m.querySelectorAll('#nst [data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; m.querySelectorAll('#nst [data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    m.querySelector('[data-x]').onclick = close;
+    const del = m.querySelector('[data-del]'); if (del) del.onclick = () => { if (docNotes[docPath]) delete docNotes[docPath][sec]; saveNotes(); close(); render(); };
+    m.querySelector('[data-ok]').onclick = () => {
+      const text = m.querySelector('#ntext').value.trim();
+      docNotes[docPath] = docNotes[docPath] || {};
+      if (!text && !st){ delete docNotes[docPath][sec]; }
+      else docNotes[docPath][sec] = Object.assign({}, cur, {nadpis: title, stav: st || undefined, text: text || undefined, upravene: nowIso()});
+      Object.keys(docNotes[docPath][sec] || {}).forEach(k => docNotes[docPath][sec][k] === undefined && delete docNotes[docPath][sec][k]);
+      saveNotes(); close(); render();
+    };
+    setTimeout(() => m.querySelector('#ntext').focus(), 30);
+  });
+}
+function zapracujDialog(docPath, heads){
+  const all = Object.entries(docNotes[docPath] || {}).filter(([k, n]) => ['preberam', 'zjednodusene'].includes(n.stav));
+  const pending = all.filter(([k, n]) => !(n.zapracovane && n.zapracovane.length));
+  const order = k => { const i = heads.findIndex(h => h.id === k); return i < 0 ? 9999 : i; };
+  pending.sort((a, b) => order(a[0]) - order(b[0]));
+  if (!pending.length){ toast(all.length ? 'Všetky označené časti sú už zapracované.' : 'Najprv si pri kapitolách označ, čo preberáš.'); return; }
+  const build = sel => {
+    const list = pending.filter(([k]) => sel.has(k)).map(([k, n]) => `- ${n.nadpis || k} (${n.stav === 'zjednodusene' ? 'zjednodušene' : 'preberám'})${n.text ? ': ' + n.text.replace(/\s+/g, ' ').slice(0, 160) + (n.text.length > 160 ? '…' : '') : ''}`).join('\n');
+    return `Odpovedaj po slovensky, stručne a bez žargónu.
+Repozitár s obsahom Hernej mapy je ${cfg.repo ? `„${cfg.repo}“` : 'súkromný repozitár so scenárom'} a na PC je naklonovaný v otvorenom priečinku. Urob v ňom git pull.
+Zapracuj do scenára tieto časti podkladu ${docPath}, ktoré som si označil v poznámkach (poznamky/podklady.json):
+${list}
+Postupuj presne podľa časti „Zapracovanie podkladov do scenára“ v AGENTS.md toho repozitára. Moje ostatné poznámky ani zošity nečítaj.
+Na konci napíš, ktoré karty si vytvoril alebo doplnil a čo si dal do inboxu.`;
+  };
+  let sel = new Set(pending.map(([k]) => k));
+  modal(`<h2>Zapracovať do scenára</h2><p class="hint">Agent na PC prevezme označené časti do kariet scenára ako <b>návrhy</b>. Rozhodnuté a zmrazené karty nemení, pri nich dá nápad do Inboxu. Vlož prompt do Claude Code (Opus, stredné úsilie).</p>
+    <div class="zlist">${pending.map(([k, n]) => `<label class="chk"><input type="checkbox" data-k="${esc(k)}" checked> ${esc(n.nadpis || k)} <span class="hint">(${esc(NOTE_ST[n.stav])})</span></label>`).join('')}</div>
+    <textarea readonly rows="8" id="zpt" aria-label="Prompt pre agenta">${esc(build(sel))}</textarea>
+    <div class="acts"><button class="btn ghost" data-x>Zavrieť</button><button class="btn primary" data-ok>${I.copy}Kopírovať prompt</button></div>`, (m, close) => {
+    m.querySelectorAll('[data-k]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.k) : sel.delete(c.dataset.k); m.querySelector('#zpt').value = build(sel); });
+    m.querySelector('[data-x]').onclick = close;
+    m.querySelector('[data-ok]').onclick = async () => { const ta = m.querySelector('#zpt'); if (!sel.size){ toast('Vyber aspoň jednu časť.'); return; } try { await navigator.clipboard.writeText(ta.value); toast('Prompt je skopírovaný. Vlož ho do Claude Code.'); } catch { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('Prompt je skopírovaný.'); } catch {} } };
+  });
+}
+function renderPodklady(main){
+  if (!gh.ok()){
+    main.innerHTML = `<div class="emptyst"><h2>Podklady</h2><p>Podklady sa načítavajú len zo súkromného repozitára, preto sú vidieť až po pripojení GitHubu tvojím tokenom. Vo verejnej aplikácii z nich nie je nič.</p><div class="btns"><button class="btn primary" id="toSet">Otvoriť Nastavenia</button></div></div>`;
+    $('#toSet').onclick = () => go('nastavenia'); return;
+  }
+  if (!D.podklady){ main.innerHTML = '<div class="emptyst"><h2>Podklady</h2><p>Načítavam zoznam podkladov…</p></div>'; refreshPodklady(); return; }
+  setTimeout(refreshPodklady, 50);
+  const tab = ui.podTab === 'zosity' ? 'zosity' : 'dok';
+  const mob = ui.podMob || 'list';
+  main.innerHTML = `<div class="cols ${mob === 'list' ? 'hastree-only' : 'hascard'}"><aside class="pane glass treep" aria-label="Obsah"></aside><article class="pane glass card doccard"></article><aside class="pane glass ctx"></aside></div>`;
+  const tp = $('.treep', main), card = $('.card', main), ctx = $('.ctx', main);
+  tp.innerHTML = `<div class="seg" style="margin-bottom:12px;width:100%"><button data-pt="dok" aria-pressed="${tab === 'dok'}" style="flex:1">Dokumenty</button><button data-pt="zosity" aria-pressed="${tab === 'zosity'}" style="flex:1">Moje zošity ${Object.keys(zosity).length}</button></div><div id="pl"></div>`;
+  tp.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { ui.podTab = b.dataset.pt; ui.podMob = 'list'; saveUi(); render(); });
+  if (tab === 'zosity') return renderZosity($('#pl', tp), card, ctx);
+  const docs = docList(), mds = docs.filter(d => !d.pdf);
+  if (!mds.length){ $('#pl', tp).innerHTML = '<p class="none">V súkromnom repozitári zatiaľ nie sú žiadne podklady (priečinok podklady/).</p>'; card.innerHTML = '<p class="none">Žiadne podklady.</p>'; ctx.innerHTML = ''; return; }
+  if (!mds.some(d => d.path === ui.podDoc)) ui.podDoc = mds[0].path;
+  const d = mds.find(x => x.path === ui.podDoc);
+  const pdf = docs.find(x => x.pdf && x.path.replace(/\.pdf$/i, '') === d.path.replace(/\.md$/i, ''));
+  const cached = docMem[d.path] && docMem[d.path].sha === d.sha;
+  if (!cached){
+    card.innerHTML = '<p class="hint">Načítavam dokument zo súkromného repozitára…</p>';
+    loadDoc(d).then(() => { if (ui.view === 'podklady') render(); }).catch(e => { card.innerHTML = `<p class="err">Dokument sa nepodarilo načítať: ${esc(e.message || '')}</p>`; });
+  }
+  const dir = d.path.split('/').slice(0, -1).join('/');
+  const r = cached ? mdDoc(docMem[d.path].text, dir) : {html:'', heads:[]};
+  const dn = docNotes[d.path] || {};
+  const dot = id => dn[id] ? `<span class="ndot ns-${esc(dn[id].stav || 'bez')}" title="${esc(dn[id].stav ? NOTE_ST[dn[id].stav] : 'Poznámka')}"></span>` : '';
+  $('#pl', tp).innerHTML = (mds.length > 1 ? `<select id="pdoc" aria-label="Dokument" style="margin-bottom:10px">${mds.map(x => `<option value="${esc(x.path)}" ${x.path === d.path ? 'selected' : ''}>${esc(docName(x))}</option>`).join('')}</select>` : '') +
+    `<ul class="toc">${r.heads.map(h => `<li class="tl${h.lvl}"><button data-go="${esc(h.id)}">${esc(h.text)}</button>${dot(h.id)}</li>`).join('')}</ul>`;
+  const pd = $('#pdoc', tp); if (pd) pd.onchange = e => { ui.podDoc = e.target.value; saveUi(); render(); };
+  card.innerHTML = cached ? `<button class="btn ghost small backbtn" id="podback">${I.back}Späť na obsah</button><div class="bodyread docread">${r.html}</div>` : card.innerHTML;
+  // poznámky pri kapitolách
+  card.querySelectorAll('[data-note]').forEach(el => {
+    const id = el.dataset.note, n = dn[id];
+    el.innerHTML = noteHtml(n) + `<button class="nbtn" data-ne="${esc(id)}">${n ? 'Upraviť poznámku' : '+ Moja poznámka'}</button>`;
+  });
+  card.querySelectorAll('[data-ne]').forEach(b => b.onclick = () => { const h = r.heads.find(x => x.id === b.dataset.ne); noteDialog(d.path, b.dataset.ne, h ? h.text : b.dataset.ne); });
+  card.querySelectorAll('[data-anchor]').forEach(a => a.onclick = e => { e.preventDefault(); const t = card.querySelector(`#d-${CSS.escape(a.dataset.anchor)}`); if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); });
+  const goSec = id => { ui.podMob = 'detail'; saveUi(); main.querySelector('.cols').className = 'cols hascard'; const t = card.querySelector(`#d-${CSS.escape(id)}`); if (t) setTimeout(() => t.scrollIntoView({block:'start'}), 30); };
+  tp.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goSec(b.dataset.go));
+  const bk = $('#podback', card); if (bk) bk.onclick = () => { ui.podMob = 'list'; saveUi(); render(); };
+  // pravý panel
+  const entries = Object.entries(dn), cnt = k => entries.filter(([, n]) => n.stav === k).length;
+  const idx = k => r.heads.findIndex(h => h.id === k);
+  const sorted = entries.slice().sort((a, b) => (idx(a[0]) < 0 ? 9999 : idx(a[0])) - (idx(b[0]) < 0 ? 9999 : idx(b[0])));
+  const pend = entries.filter(([, n]) => ['preberam', 'zjednodusene'].includes(n.stav) && !(n.zapracovane && n.zapracovane.length)).length;
+  ctx.innerHTML = `<section><h3>Dokument</h3><p style="margin:0 0 8px">${esc(docName(d))}</p>
+      ${pdf ? `<button class="btn" id="pdfBtn">${I.book}Otvoriť PDF (${sizeTxt(pdf.size)})</button><a id="pdfLink" class="btn primary" hidden target="_blank" rel="noopener">Otvoriť PDF</a>` : ''}
+      <p class="hint" style="margin-top:10px">Vidíš ho len ty: číta sa zo súkromného repozitára cez tvoj token.</p></section>
+    <section><h3>Moje poznámky</h3>${entries.length ? `<div class="pstats">${Object.keys(NOTE_ST).filter(k => cnt(k)).map(k => `<span><i class="ndot ns-${k}"></i>${NOTE_ST[k]} ${cnt(k)}</span>`).join('')}</div>
+      <ul class="nlist">${sorted.map(([k, n]) => `<li><span class="ndot ns-${esc(n.stav || 'bez')}"></span><button class="lnk" data-go="${esc(k)}">${esc(n.nadpis || k)}</button>${idx(k) < 0 ? '<span class="hint">(časť už v dokumente nie je)</span>' : ''}${n.zapracovane && n.zapracovane.length ? '<span class="hint">zapracované</span>' : ''}</li>`).join('')}</ul>` : '<p class="none">Zatiaľ žiadne. Pri kapitolách klikni „+ Moja poznámka“.</p>'}
+      <button class="btn ${pend ? 'primary' : ''}" id="zapBtn" style="margin-top:10px">${I.plan}Zapracovať do scenára${pend ? ` (${pend})` : ''}</button>
+      <p class="hint">Agent prevezme do kariet len časti označené „Preberám“ alebo „Preberám zjednodušene“ a len keď mu to zadáš.</p></section>`;
+  ctx.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goSec(b.dataset.go));
+  $('#zapBtn', ctx).onclick = () => zapracujDialog(d.path, r.heads);
+  const pb2 = $('#pdfBtn', ctx);
+  if (pb2) pb2.onclick = async () => {
+    pb2.disabled = true; pb2.textContent = 'Načítavam PDF…';
+    try { const bytes = await blobBytes(pdf.sha); const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'})); const a = $('#pdfLink', ctx); a.href = url; a.hidden = false; pb2.hidden = true; const w = window.open(url, '_blank'); if (!w) toast('PDF je pripravené, klikni „Otvoriť PDF“.'); }
+    catch (e){ pb2.disabled = false; pb2.textContent = 'Otvoriť PDF'; toast('PDF sa nepodarilo načítať.'); }
+  };
+}
+function renderZosity(list, card, ctx){
+  const zs = Object.values(zosity).sort((a, b) => String(b.upravene).localeCompare(String(a.upravene)));
+  if (ui.zSel && !zosity[ui.zSel]) ui.zSel = null;
+  list.innerHTML = `<button class="btn small" id="zNew" style="margin-bottom:10px">${I.plus}Nový zošit</button><ul class="tree">${zs.map(z => `<li><div class="trow ${ui.zSel === z.id ? 'sel' : ''}" data-z="${z.id}"><span class="tt">${esc(z.nazov)}</span><span class="hint">${esc(kedy(z.upravene))}</span></div></li>`).join('')}</ul>${zs.length ? '' : '<p class="none">Zatiaľ žiadny zošit.</p>'}`;
+  ctx.innerHTML = `<section><h3>Moje zošity</h3><p class="hint">Voľné poznámky len pre teba. Ukladajú sa do súkromného repozitára, takže ich vidíš na každom zariadení. Agenti ich nečítajú, kým ich o to výslovne nepožiadaš.</p></section>`;
+  $('#zNew', list).onclick = () => {
+    const nums = Object.keys(zosity).map(k => +k.slice(2)); const id = 'Z-' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');
+    saveZosit({id, nazov: 'Nový zošit', text: ''}); ui.zSel = id; ui.podMob = 'detail'; saveUi(); render(); setTimeout(() => { const t = $('#zName'); if (t){ t.focus(); t.select(); } }, 30);
+  };
+  list.querySelectorAll('[data-z]').forEach(r => r.onclick = () => { ui.zSel = r.dataset.z; ui.podMob = 'detail'; saveUi(); render(); });
+  const z = ui.zSel && zosity[ui.zSel];
+  if (!z){ card.innerHTML = `<button class="btn ghost small backbtn" id="podback">${I.back}Späť</button><p class="none">Vyber zošit alebo založ nový.</p>`; }
+  else {
+    card.innerHTML = `<button class="btn ghost small backbtn" id="podback">${I.back}Späť na zošity</button>
+      <input type="text" id="zName" class="title" value="${esc(z.nazov)}" aria-label="Názov zošita">
+      <textarea id="zText" class="bodyedit" rows="22" placeholder="Píš, čo ťa napadne. Môžeš použiť **tučné**, odrážky a odkazy na karty [[SCN-001]].">${esc(z.text)}</textarea>
+      <div class="acts" style="justify-content:space-between"><span class="hint">Ukladá sa samo.</span><button class="btn ghost danger small" id="zDel">Zmazať zošit</button></div>`;
+    const save = debounce(() => { z.nazov = $('#zName').value.trim() || 'Zošit'; z.text = $('#zText').value; saveZosit(z); }, 700);
+    $('#zName').oninput = save; $('#zText').oninput = save; $('#zName').onblur = () => save.flush(); $('#zText').onblur = () => save.flush();
+    $('#zDel').onclick = () => confirmBox('Zmazať zošit?', `„${z.nazov}“ sa zmaže aj z GitHubu (v histórii ostane).`, 'Zmazať', () => { delete zosity[z.id]; removeFile(`poznamky/zosity/${z.id}.md`); ui.zSel = null; saveUi(); render(); });
+  }
+  const bk = $('#podback', card); if (bk) bk.onclick = () => { ui.podMob = 'list'; saveUi(); render(); };
 }
 
 /* ============ štart ============ */
